@@ -1,0 +1,3223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GateGuard — Nhật ký cổng trường</title>
+
+<style>
+:root {
+  --bg:#f4f6fb;
+  --card:#fff;
+  --text:#182640;
+  --muted:#748097;
+  --border:#e5eaf3;
+  --primary:#5468ef;
+  --soft:#eef0ff;
+}
+
+* { box-sizing:border-box; }
+[hidden] { display:none!important; }
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font:14px/1.6 "Segoe UI",system-ui,sans-serif;
+}
+
+button,input,select,textarea {
+  font:inherit;
+  outline-offset:4px;
+}
+
+button {
+  padding:10px 15px;
+  border:0;
+  border-radius:10px;
+  background:var(--primary);
+  color:#fff;
+  font-weight:600;
+  cursor:pointer;
+}
+
+button:hover { filter:brightness(.95); }
+button:disabled { opacity:.45; cursor:default; }
+
+input,select,textarea {
+  max-width:100%;
+  padding:10px 12px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--card);
+  color:var(--text);
+}
+
+textarea { resize:vertical; }
+
+.secondary {
+  background:var(--soft);
+  color:var(--primary);
+}
+
+.danger {
+  background:#fff0ee;
+  color:#c65049;
+}
+
+header {
+  background:var(--card);
+  border-bottom:1px solid var(--border);
+}
+
+.topbar {
+  max-width:1400px;
+  margin:auto;
+  padding:18px 24px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:23px;
+  font-weight:750;
+  letter-spacing:-.8px;
+}
+
+.logo {
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:40px;
+  border-radius:12px;
+  background:var(--primary);
+  color:#fff;
+}
+
+.row,.filters {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+main {
+  max-width:1400px;
+  margin:auto;
+  padding:30px 24px;
+}
+
+.eyebrow {
+  color:var(--primary);
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:2px;
+}
+
+h1 {
+  margin:8px 0;
+  font-size:32px;
+  line-height:1.3;
+  letter-spacing:-1px;
+}
+
+h2 { margin:0 0 15px; font-size:18px; }
+p { margin:8px 0; }
+.muted { color:var(--muted); }
+.intro { margin-bottom:25px; }
+
+.panel {
+  margin-bottom:22px;
+  padding:22px;
+  border:1px solid var(--border);
+  border-radius:16px;
+  background:var(--card);
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+  margin-bottom:22px;
+}
+
+.stat {
+  padding:20px;
+  border:1px solid var(--border);
+  border-radius:16px;
+  background:var(--card);
+}
+
+.stat span { color:var(--muted); font-size:12px; }
+.stat strong { display:block; font-size:34px; }
+
+.filters input[type=search] {
+  flex:1;
+  min-width:180px;
+}
+
+.connection {
+  margin-left:auto;
+  padding:5px 11px;
+  border-radius:20px;
+  background:#eaf7ef;
+  color:#218968;
+  font-size:12px;
+}
+
+.connection.offline {
+  background:#fff0ee;
+  color:#b34f45;
+}
+
+.day-list {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.day-list button {
+  border:1px solid var(--border);
+  background:var(--bg);
+  color:var(--muted);
+  font-size:12px;
+}
+
+.day-list button.active {
+  border-color:#c6ceff;
+  background:var(--soft);
+  color:var(--primary);
+}
+
+.table-wrap { overflow-x:auto; }
+
+table {
+  width:100%;
+  min-width:760px;
+  border-collapse:collapse;
+}
+
+th,td {
+  padding:14px 12px;
+  border-bottom:1px solid var(--border);
+  text-align:left;
+  vertical-align:middle;
+}
+
+th {
+  background:var(--bg);
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+
+td { font-size:13px; }
+
+.photo {
+  display:block;
+  width:120px;
+  height:80px;
+  border-radius:10px;
+  object-fit:cover;
+}
+
+.photo-button {
+  padding:0;
+  background:transparent;
+  cursor:zoom-in;
+}
+
+.status {
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:7px;
+  font-size:11px;
+  white-space:nowrap;
+}
+
+.pending { background:#fff4dc; color:#a67616; }
+.confirmed { background:#e8f6ee; color:#218968; }
+.mistake { background:#edf0f6; color:#738099; }
+
+.actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  min-width:180px;
+}
+
+.actions button {
+  padding:7px 10px;
+  font-size:11px;
+}
+
+.admin-banner {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  border-color:#ccd3ff;
+  background:var(--soft);
+}
+
+.message { color:#b46336; }
+.message:empty { display:none; }
+
+dialog {
+  width:min(560px,94vw);
+  max-height:92vh;
+  overflow:auto;
+  padding:24px;
+  border:1px solid var(--border);
+  border-radius:18px;
+  background:var(--card);
+  color:var(--text);
+}
+
+dialog::backdrop {
+  background:#101a36bb;
+  backdrop-filter:blur(4px);
+}
+
+.dialog-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:15px;
+}
+
+.dialog-head h2 { margin:0; }
+
+.form-grid {
+  display:grid;
+  gap:14px;
+}
+
+.form-grid label {
+  display:grid;
+  gap:6px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+#imageDialog { width:min(1200px,96vw); }
+
+.annotation-tools {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin-bottom:14px;
+}
+
+.annotation-tools button {
+  padding:8px 11px;
+  background:var(--soft);
+  color:var(--primary);
+  font-size:12px;
+}
+
+.annotation-tools button[aria-pressed=true] {
+  background:var(--primary);
+  color:#fff;
+}
+
+.annotation-tools label {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+#markColor {
+  width:42px;
+  height:34px;
+  padding:3px;
+}
+
+#markSize {
+  width:95px;
+  padding:0;
+  accent-color:var(--primary);
+}
+
+.image-area {
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:#111827;
+}
+
+.image-stage {
+  position:relative;
+  width:100%;
+  max-width:100%;
+  margin:auto;
+  line-height:0;
+}
+
+#sourceImage {
+  display:block;
+  width:100%;
+  height:auto;
+  user-select:none;
+  pointer-events:none;
+}
+
+#markCanvas {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  touch-action:none;
+  cursor:crosshair;
+}
+
+.annotation-footer {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:14px;
+}
+
+.annotation-note {
+  color:var(--muted);
+  font-size:12px;
+}
+
+footer {
+  margin-top:20px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+body.dark {
+  --bg:#101625;
+  --card:#192336;
+  --text:#e7edf8;
+  --muted:#9ba8be;
+  --border:#2b374e;
+  --soft:#283353;
+}
+
+@media(max-width:650px) {
+  .topbar { padding:14px; flex-wrap:wrap; }
+  .brand { font-size:20px; }
+  .topbar button { padding:8px 10px; font-size:11px; }
+  main { padding:24px 14px; }
+  h1 { font-size:26px; }
+  .panel { padding:16px; }
+  .stats { gap:8px; }
+  .stat { padding:13px 10px; }
+  .stat span { font-size:10px; }
+  .stat strong { font-size:28px; }
+  .connection { margin-left:0; }
+  dialog { padding:16px; }
+  .annotation-tools { gap:6px; }
+  .image-area { padding:4px; }
+}
+
+:root { --primary:#354fc5; --muted:#56657e; }
+body.dark { color-scheme:dark; --primary:#b1c1ff; }
+body.dark button:not(.secondary):not(.danger):not(.photo-button):not(.day-list button):not(.annotation-tools button),body.dark .annotation-tools button[aria-pressed=true] { color:#101625; }
+.panel,.stat { box-shadow:0 4px 16px #10204a06; }
+.stat { border-top:3px solid var(--primary); }
+.stat:nth-child(2) { border-top-color:#e9a02b; }
+.stat:nth-child(3) { border-top-color:#159776; }
+.stats strong { font-variant-numeric:tabular-nums; }
+.day-list { max-height:136px; overflow:auto; }
+.day-list button.active,.filters button[aria-pressed=true] {
+  background:#354fc5; color:white; border-color:#354fc5;
+}
+td { overflow-wrap:anywhere; }
+#resultCount { font-size:14px; color:var(--muted); }
+.pending { color:#805000; }
+.confirmed,.connection:not(.offline) { color:#116749; }
+.mistake { color:#495673; }
+@media(max-width:880px) {
+  table,tbody { display:block; min-width:0; }
+  thead { position:absolute; clip-path:inset(100%); width:1px; height:1px; overflow:hidden; }
+  tbody tr { display:grid; grid-template-columns:auto minmax(0,1fr); gap:5px 14px;
+    border-top:1px solid var(--border); padding:16px 0; }
+  td { border:0; padding:0; grid-column:2; }
+  td:first-child { grid-column:1; grid-row:1/5; }
+  td[colspan],td:nth-child(6) { grid-column:1/-1; }
+  td:nth-child(3) { font-weight:700; font-size:15px; }
+  td:nth-child(2),td:nth-child(4) { color:var(--muted); }
+  td:empty { display:none; }
+  .actions { min-width:0; margin-top:8px; }
+  .photo { width:clamp(76px,23vw,134px); height:auto; aspect-ratio:1; }
+}
+@media(max-width:650px) {
+  .topbar { gap:8px; }
+  .topbar button,.filters button { font-size:13px; min-height:42px; }
+  .filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .filters label,.filters input[type=search],#statusFilter { grid-column:1/-1; min-width:0; }
+  .filters label { display:flex; align-items:center; gap:10px; }
+  #day { flex:1; min-width:0; }
+  .connection { grid-column:1/-1; justify-self:start; }
+  input,select,textarea { font-size:16px; }
+  .stat span { font-size:12px; }
+  .stat { display:flex; flex-direction:column; justify-content:space-between; }
+  .panel,.stats,.intro { margin-bottom:14px; }
+  .day-list { flex-wrap:nowrap; }
+  .day-list button { flex:none; }
+}
+
+main,.topbar {max-width:1260px}
+.topbar {padding-block:14px}
+.intro {margin-bottom:18px}
+.live {float:right;margin-top:12px}
+.panel,.stats {margin-bottom:16px}
+.panel {padding:18px}
+.stat {text-align:left;color:var(--text);padding:16px 22px;border-top:1px solid var(--border);position:relative}
+.stat[aria-pressed=true] {box-shadow:0 0 0 2px var(--primary) inset;background:var(--soft)}
+.stat span {font-size:14px;color:var(--text)}
+.stat strong {line-height:1.25;margin-top:5px}
+.stat:after {content:"≡";position:absolute;right:20px;top:24%;border-radius:14px;background:#e0e6ff;color:#354fc5;font-size:26px;text-align:center;width:48px;line-height:48px}
+.stat:nth-child(2):after {content:"◷";background:#fff2d6;color:#985900}
+.stat:nth-child(3):after {content:"✓";background:#dcf7ed;color:#09664d}
+body.dark button.stat {color:var(--text)!important}
+summary {cursor:pointer;color:var(--primary);font-weight:600;padding-top:12px}
+.day-list {margin-top:10px}
+#prefs {display:grid;gap:16px}
+#prefs h2 {margin:0}
+#prefs label {display:grid;gap:6px;font-weight:600}
+#prefs select {width:100%;font-weight:400}
+#prefs .row {justify-content:space-between}
+#resultCount {background:var(--soft);color:var(--primary);padding:4px 10px;border-radius:20px}
+th {font-size:12px;letter-spacing:0;text-transform:none}
+td {font-size:14px}
+td:nth-child(3) {font-weight:650}
+tbody tr:hover {background:var(--bg)}
+.status {font-size:12px;font-weight:600}
+.actions button {min-height:38px;font-size:13px}
+.large td,.large .status,.large .actions button,.large .muted {font-size:17px}
+@media(max-width:800px){
+  .live {float:none;margin:0 0 12px;justify-content:space-between}
+  .connection {margin-left:0}
+  .stat:after {display:none}
+  .stat {padding:12px 8px}
+  .stat span {font-size:12px}
+  .panel {padding:14px}
+  .topbar button {font-size:13px}
+  .topbar {gap:9px}
+  .topbar .row {gap:6px}
+  .intro .eyebrow {display:none}
+  .actions button {min-height:44px}
+}
+@media(max-width:650px){
+  #exportButton {grid-column:1/-1}
+  #prefs .row button {flex:auto}
+  .stat strong {font-size:25px}
+  main {padding-top:12px}
+}
+
+.locked main > :not(.intro), .locked .live {display:none}
+@media(max-width:650px){
+  .brand {font-size:17px;gap:6px}
+  .logo {width:30px;height:30px}
+  .topbar button {padding:8px;font-size:12px}
+  body:not(.locked) #pageDescription {display:none}
+  .intro {margin-bottom:12px}
+  .stat {padding:9px 7px}
+  .stats {margin-bottom:12px}
+  h1 {font-size:24px}
+}
+#roster {width:min(660px,95vw);overflow-wrap:anywhere}
+#roster .row {justify-content:space-between}
+#roster h2 {margin:0}
+#roster section,#roster form,#roll {display:grid;gap:14px;margin-top:16px}
+#roster label {display:grid;gap:5px;font-weight:600;min-width:0}
+#roster input,#roster textarea,#roster select {width:100%;min-width:0;font-weight:400}
+#roster .pair {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#roster #rooms {justify-content:start}
+#roll button {text-align:left;overflow-wrap:anywhere;min-height:46px}
+#roll {gap:7px;margin:0}
+#roll button:after {content:"›";float:right}
+#facts {display:grid;grid-template-columns:40% 1fr;gap:10px;background:var(--bg);padding:16px;border-radius:14px;margin:0}
+#facts dt {color:var(--muted)}
+#facts dd {margin:0;font-weight:600}
+#historyList article {padding:14px 0;border-top:1px solid var(--border)}
+#historyList button {margin-top:8px;padding:7px 10px}
+#roster p,#roster h3 {margin:0}
+#roster #linkHint,#roster #studentError:not(:empty){margin-top:10px}
+#roster section,#roster form {grid-template-columns:minmax(0,1fr)}
+body.large #roster {font-size:17px}
+#side {display:flex;flex-direction:column;gap:6px;position:fixed;left:0;top:0;bottom:0;width:212px;padding:26px 15px;background:#17254a;overflow:auto}
+#side:before {content:"◈  GateGuard.";font-size:23px;font-weight:750;color:white;margin:0 10px 34px}
+#side button {color:#d7e0ff!important;background:transparent;text-align:left;white-space:nowrap;padding:13px}
+#side button:hover,#side button.active {background:#394fc1;color:white!important}
+#side button:before {display:inline-block;width:28px;content:"▤";font-size:17px}
+#side #overview:before {content:"▥"}
+#side #studentsOpen:before {content:"♙"}
+#side #settingsOpen:before {content:"⚙"}
+#side #excelTab:before {content:"⇩"}
+#side #trashTab:before {content:"↺"}
+#side #usersTab:before {content:"◎"}
+#side #settingsOpen {margin-top:auto}
+#dashboard {padding:28px;max-width:1260px;margin:auto}
+.spread {justify-content:space-between}
+.spread h2 {margin:0}
+#breakdown {grid-template-columns:repeat(2,minmax(0,1fr))}
+#timeline {display:flex;align-items:end;justify-content:space-around;height:215px;overflow:auto;gap:4px;background:repeating-linear-gradient(to top,transparent 0 44px,var(--border) 44px 45px);margin:20px 0 8px}
+#timeline button {padding:0;flex:1;min-width:48px;max-width:86px;font-size:12px;color:var(--text)!important;background:none}
+#timeline i {display:block;margin:6px auto;background:linear-gradient(#778aff,#4054cf);width:70%;border-radius:7px 7px 2px 2px}
+#timeline button:hover i,#timeline button:focus i {background:#129887}
+#breakdown progress {display:block;width:100%;accent-color:#5264dd;margin-bottom:12px}
+#breakdown div,#toolsDialog,#dashboard {overflow-wrap:anywhere}
+#toolsDialog {width:min(620px,95vw)}
+#toolsDialog article,#sample p {border-top:1px solid var(--border);padding:12px 0}
+#toolsDialog label {display:grid;gap:6px;min-width:0}
+#toolsDialog a {color:var(--primary);font-weight:700}
+#issued:not(:empty),#toolNotice:not(:empty){background:var(--soft);padding:12px;border-radius:10px}
+#portrait {width:84px;height:84px;border-radius:22px;object-fit:cover}
+#accountBadge {font-weight:650;color:var(--muted)}
+@media(min-width:961px){body{padding-left:212px}.brand{display:none}.topbar{justify-content:flex-end}}
+@media(max-width:960px){
+ #side {position:static;flex-flow:row wrap;width:auto;padding:8px;gap:3px}
+ #side:before,#side button:before{display:none}
+ #side button {font-size:13px;padding:9px}
+ #dashboard{padding:16px}
+ #breakdown {grid-template-columns:minmax(0,1fr)}
+}
+#campus{max-width:1260px;margin:auto;padding:20px 26px 0}
+#campus label{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:700;color:var(--primary);min-width:0}
+#bySchool{min-width:0;width:min(360px,100%);font-weight:600}
+#schoolFeed article{padding:12px 0;border-top:1px solid var(--border);gap:4px 12px}
+#schoolFeed{margin-top:12px}
+#scope{overflow-wrap:anywhere}
+#campus+section {padding-top:15px}
+body.limited th:is(:first-child,:nth-child(4)),body.limited td:not([colspan]):is(:first-child,:nth-child(4)){display:none}
+@media(max-width:880px){#campus{padding:14px 16px 0}body.limited td{grid-column:1/-1} #campus label{width:100%}}
+#directory {max-width:1360px;margin:auto;padding:26px;overflow-wrap:anywhere}
+#directoryFilters {display:grid;grid-template-columns:1.2fr .75fr 1.5fr auto auto;align-items:end;gap:12px}
+#directoryFilters label,#unitForm label {display:grid;gap:6px;font-weight:650;min-width:0}
+#directoryFilters input,#unitForm select,#unitForm input {min-width:0;width:100%;font-weight:400}
+.dirLayout {display:grid;grid-template-columns:minmax(215px,27%) minmax(0,1fr);gap:16px;align-items:start}
+#campusList {max-height:64vh;overflow:auto}
+#campusList article {padding-bottom:12px;border-top:1px solid var(--border)}
+#campusList .schoolBtn {width:100%;text-align:left;background:transparent;color:var(--text)!important;padding:12px 4px;overflow-wrap:anywhere}
+#campusList .schoolBtn[aria-pressed=true] {color:var(--primary)!important}
+#campusList .row {gap:6px}
+#campusList .row button {font-size:13px;padding:7px 10px;overflow-wrap:anywhere}
+#dirTotal {font-size:18px}
+#pupilRows h3 {font-size:14px;color:var(--primary);background:var(--soft);padding:10px 12px;border-radius:9px;margin:18px 0 0}
+#pupilRows .pupil {display:grid;grid-template-columns:38px 36px minmax(0,1fr) auto 14px;align-items:center;gap:10px;border-bottom:1px solid var(--border);border-radius:0;width:100%;text-align:left;padding:13px 5px;background:transparent;color:var(--text)!important;overflow-wrap:anywhere}
+#pupilRows .pupil:hover,#pupilRows .pupil:focus-visible {background:var(--bg)}
+.pupil b {display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--soft);color:var(--primary)}
+.pupil small {font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+#dirNotice {color:var(--primary)}
+#dirNotice:empty {margin:16px}
+#morePupils {margin-top:12px}
+@media(max-width:1100px){
+ #directoryFilters {grid-template-columns:1fr 1fr}
+ #directoryFilters label:nth-of-type(3) {grid-column:1/-1}
+}
+@media(max-width:760px){
+ #directory {padding:14px}
+ .dirLayout {display:block}
+ #campusList {max-height:210px}
+ #addControls {gap:6px}
+ #addControls button {padding:9px;font-size:13px;flex:auto}
+ #pupilRows .pupil {grid-template-columns:30px 34px minmax(0,1fr) 12px;gap:3px 9px}
+ .pupil small:nth-child(4){grid-column:3;grid-row:2}
+ .pupil small:first-child,.pupil b,.pupil span:last-child {grid-row:1/3}
+ .pupil span:last-child {grid-column:4}
+ #directoryFilters label:first-child {grid-column:1/-1}
+ #directoryFilters label:nth-of-type(2){grid-column:1/-1}
+}
+#chooser{padding:28px;width:min(520px,94vw)}
+#chooser h1{font-size:25px}
+#chooser::backdrop{background:#122146b5;backdrop-filter:blur(6px)}
+#campusQuery{width:100%;margin:14px 0}
+#campusChoices{display:grid;gap:8px;max-height:40vh;overflow:auto;margin-bottom:18px}
+#campusChoices button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:15px;overflow-wrap:anywhere}
+#campusChoices button:hover{background:#354fc5;color:white}
+#chooser a,#ownerPortal{font-weight:600;color:var(--primary)}
+#accountBadge{overflow-wrap:anywhere}
+#homeLink {color:var(--primary);font-weight:600}
+#scope {font-size:18px;font-weight:700;color:var(--primary)}
+.dirLayout {display:block}
+#campusList {max-height:none}
+#campusList article {padding:14px 0}
+#campusList .row {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(185px,100%),1fr));gap:12px}
+#campusList .row .classCard {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 12px;text-align:left;padding:18px;border:1px solid var(--border);border-radius:14px}
+.classCard strong {font-size:21px}
+.classCard span {grid-column:1;color:var(--text);font-weight:500}
+.classCard b {grid-column:2;grid-row:1/3;font-size:22px}
+#backClasses {margin-bottom:16px}
+#directoryFilters {grid-template-columns:1fr 1.5fr auto auto}
+#searchRoomLabel[hidden]+datalist+#searchStudentLabel{grid-column:1/3}
+@media(max-width:800px){
+ #directoryFilters {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #directoryFilters label{grid-column:1/-1}
+ #campusList .row {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #campusList .row .classCard{padding:12px;gap:4px}
+}
+</style>
+</head>
+
+<body>
+<dialog id="chooser" aria-labelledby="chooserTitle">
+  <div class="eyebrow">◈ GATEGUARD</div>
+  <h1 id="chooserTitle">Bạn muốn xem trường nào?</h1>
+  <p class="muted">Chọn trường để xem vi phạm, nhật ký và danh sách học sinh.</p>
+  <input id="campusQuery" type="search" placeholder="Tìm tên trường…" aria-label="Tìm tên trường">
+  <div id="campusChoices"></div>
+  <div class="row spread"><button id="seeAll" class="secondary" hidden>Xem tất cả trường</button><a href="/quan-tri/">Quản trị chính →</a></div>
+</dialog>
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <span class="logo">◈</span>
+      GateGuard.
+    </div>
+
+    <div class="row">
+      <a id="ownerPortal" href="/quan-tri/" hidden>Quản trị chính</a><a href="/" id="homeLink">Trang đầu</a><span id="accountBadge"></span>
+      <button id="loginOpen" type="button">Đăng nhập</button>
+      
+      <button id="adminOpen" type="button" hidden>Quản trị</button>
+      <button id="logoutButton" class="secondary" type="button" hidden>
+        Đăng xuất
+      </button>
+    </div>
+  </div>
+</header><nav id="side" aria-label="Điều hướng">
+  <button id="overview">Tổng quan</button>
+  <button id="logTab">Nhật ký sự kiện</button>
+  <button id="studentsOpen">Học sinh</button>
+  <button id="mine" hidden></button>
+  <button id="excelTab" hidden>Nhập Excel</button>
+  <button id="trashTab" hidden>Thùng rác</button>
+  <button id="usersTab" hidden>Tài khoản</button>
+  <button id="memberOpen" hidden>Thành viên</button><button id="settingsOpen">Cài đặt</button>
+</nav>
+<div id="campus" class="row spread">
+  <select hidden id="bySchool"><option value="">Tất cả trường</option></select>
+  <span class="muted" id="scope" role="status"></span>
+</div>
+<section id="directory" hidden>
+  <div class="row spread">
+    <div><div class="eyebrow">GATEGUARD / DANH BẠ</div><h1>Học sinh</h1></div>
+    <div class="row" id="addControls" hidden>
+      <button class="secondary" id="addSchool">＋ Thêm trường</button>
+      <button class="secondary" id="addClass">＋ Thêm lớp</button>
+      <button id="addPupil">＋ Thêm học sinh</button>
+    </div>
+  </div>
+  <p id="dirNotice" role="status"></p>
+  <form class="panel" id="directoryFilters">
+    <input id="findSchool" type="hidden">
+    <datalist id="dirNames"></datalist>
+    <label id="searchRoomLabel">Tìm lớp<input id="findClass" type="search" placeholder="Ví dụ 10A1" list="dirRooms" autocomplete="off"></label>
+    <datalist id="dirRooms"></datalist>
+    <label id="searchStudentLabel">Tìm học sinh<input id="findStudent" type="search" placeholder="Tên, mã 6 chữ số hoặc STT"></label>
+    <button type="submit">Tìm kiếm</button>
+    <button class="secondary" type="button" id="clearDir">Xóa lọc</button>
+  </form>
+  <div class="dirLayout">
+    <div class="panel" id="navSchools"><h2>Danh sách lớp</h2><p class="muted">Chọn một lớp để xem học sinh.</p><div id="campusList"></div></div>
+    <div class="panel" id="dirList" hidden><button class="secondary" id="backClasses">← Danh sách lớp</button>
+      <div class="row spread"><h2 id="dirTotal" aria-live="polite"></h2>
+        <select id="sortPupil" aria-label="Sắp xếp học sinh"><option value="num">Theo số thứ tự</option><option value="name">Theo tên A–Z</option></select>
+      </div>
+      <div class="row spread" id="archiveBar" hidden style="margin-top:12px">
+        <span id="archiveLabel" class="muted"></span>
+        <button id="moveClass" type="button">Chuyển lớp</button><button class="danger" type="button" id="archiveClass">Lưu trữ / Xóa danh sách</button>
+      </div>
+      <div id="pupilRows"></div>
+      <button id="morePupils" class="secondary" hidden>Xem thêm</button>
+    </div>
+  </div>
+</section>
+<dialog id="archiveDialog" aria-labelledby="archiveTitle" style="overflow-wrap:anywhere">
+  <h2 id="archiveTitle">Xóa danh sách lớp?</h2>
+  <strong id="archiveTarget"></strong>
+  <p id="archiveCount"></p>
+  <label>Năm bắt đầu năm học<input type="number" id="schoolYear" min="2000" max="2100"></label>
+<div id="moveFields"><label>Lớp mới<input id="toRoom" maxlength="40" placeholder="Ví dụ 11A1"></label><label>Giáo viên chủ nhiệm mới<input id="newTeacher" maxlength="100"></label></div>
+<p>Lịch sử vẫn tính theo lớp cũ. Bạn có thể sao lưu danh sách trong Cài đặt trước khi tiếp tục.</p>
+  <p id="archiveError" class="message" role="alert"></p>
+  <div class="row spread"><button id="archiveCancel" class="secondary" autofocus>Hủy</button><button id="archiveConfirm" class="danger">Chuyển vào thùng rác</button></div>
+</dialog>
+<dialog id="unitDialog" aria-labelledby="unitTitle">
+  <form class="form-grid" id="unitForm">
+    <h2 id="unitTitle"></h2>
+    <label id="schoolLabel">Tên trường<input id="unitName" maxlength="150" required></label>
+    <label id="classSchool">Trường<select id="unitSchool" required></select></label>
+    <label id="classLabel">Tên lớp<input id="unitRoom" maxlength="30" placeholder="Ví dụ 10A1" required></label>
+    <p class="message" id="unitError" role="alert"></p>
+    <div class="row spread"><button class="secondary" id="unitCancel" type="button">Hủy</button><button id="unitSave">Lưu</button></div>
+  </form>
+</dialog>
+<section id="dashboard">
+  <div class="row spread"><div><div class="eyebrow">GATEGUARD</div><h1>Tổng quan</h1></div>
+    <div class="row"><select id="period" aria-label="Khoảng thời gian"><option value="7">7 ngày qua</option><option value="30">30 ngày qua</option><option value="90">90 ngày qua</option></select><button id="syncDash" class="secondary">↻ Làm mới</button></div>
+  </div>
+  <p id="dashNotice" role="status"></p>
+  <section class="panel">
+    <div class="row spread"><h2 id="violTitle">Vi phạm theo trường</h2><button class="secondary" id="openJournal">Xem nhật ký →</button></div>
+    <div id="schoolFeed"></div>
+    <button id="showMore" class="secondary" hidden>Xem thêm</button>
+  </section>
+</section>
+<dialog id="toolsDialog">
+  <div class="row spread"><h2 id="toolsTitle"></h2><button class="secondary" id="closeTools">Đóng</button></div>
+  <p role="status" id="toolNotice"></p>
+  <section id="excelBox" hidden>
+    <a href="/mau.xlsx" download>Tải mẫu Excel (.xlsx)</a>
+    <p>Thay dòng ví dụ bằng dữ liệu của bạn. Tối đa 300 dòng ở trang tính đầu tiên. Giữ điện thoại ở dạng văn bản để không mất số 0.</p>
+    <p>Hồ sơ sẽ công khai. Dòng trùng trường, lớp và số thứ tự được bỏ qua.</p>
+    <input type="file" id="sheet" accept=".xlsx">
+    <div id="sample"></div><button id="doImport" disabled>Nhập danh sách</button>
+  </section>
+  <section id="trashBox" hidden><p>Hồ sơ và lịch sử được giữ đến khi khôi phục. Có thể đổi số thứ tự nếu bị trùng.</p><div id="recycle"></div></section>
+  <section id="usersBox" hidden>
+    <p>Tạo admin phụ và quản lý mật khẩu tại cổng Quản trị chính. Hồ sơ vẫn công khai. Giáo viên và phụ huynh có lối tắt riêng. Bảo vệ được xem thêm ảnh và ghi chú, không được sửa.</p>
+    <form id="makeUser" class="form-grid">
+      <label>Tên đăng nhập<input required minlength="3" maxlength="40" name="username" autocomplete="off" placeholder="Ví dụ gv10a1"></label>
+      <label>Vai trò<select id="newRole" name="role"><option value="teacher">Giáo viên</option><option value="parent">Phụ huynh</option><option value="guard">Bảo vệ</option></select></label>
+      <label id="targetLabel">Liên kết<select name="target" id="target" required></select></label>
+      <button>Tạo tài khoản</button>
+    </form>
+    <p id="issued" role="status"></p><div id="accounts"></div>
+  </section>
+</dialog>
+<script src="/excel.js"></script>
+
+
+<dialog id="roster" aria-labelledby="rosterTitle">
+  <div class="row"><h2 id="rosterTitle">Học sinh</h2><button id="exitRoster" class="secondary">Đóng</button></div>
+  <p id="linkHint" class="muted"></p>
+  <p role="alert" class="message" id="studentError"></p>
+  <section id="browse">
+    <label>Trường<select id="schools"></select></label>
+    <p class="muted">Chọn lớp để xem danh sách</p>
+    <div class="row" id="rooms"></div>
+    <input type="search" placeholder="Tìm tên, mã HS hoặc số thứ tự" aria-label="Tìm học sinh" id="lookup">
+    <div class="row"><strong id="rollCount"></strong><button id="newStudent">＋ Thêm học sinh</button></div>
+    <div id="roll"></div>
+  </section>
+  <section id="profile" hidden>
+    <div class="row"><button class="secondary" id="backList">← Danh sách</button><button class="secondary" id="editStudent">Sửa hồ sơ</button></div>
+    <img id="portrait" alt="Ảnh đại diện" hidden><h2 id="fullName"></h2><dl id="facts"></dl>
+    <button id="attach">Gắn sự kiện đã xác nhận</button>
+    <div class="row"><h3>Lịch sử vi phạm</h3><button id="newViolation">＋ Ghi vi phạm</button></div>
+    <div id="historyList"></div>
+    <button id="deleteStudent" class="danger" type="button" hidden>Xóa hồ sơ học sinh</button>
+  </section>
+  <form id="studentForm" hidden>
+    <h3 id="studentTitle"></h3><p class="muted">Thông tin đã lưu, kể cả điện thoại và email, sẽ hiển thị công khai.</p>
+    <label>Ảnh đại diện công khai (tối đa 5 MB)<input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp"></label>
+    <label><span><input id="removeAvatar" type="checkbox" style="width:auto"> Gỡ ảnh hiện tại</span></label>
+    <label>Họ và tên<input name="name" required maxlength="150"></label>
+    <label>Trường<input name="school" list="schoolNames" required maxlength="150"></label>
+    <datalist id="schoolNames"></datalist>
+    <div class="pair"><label>Lớp<datalist id="roomNames"></datalist><input name="room" list="roomNames" required maxlength="30"></label><label>Số thứ tự<input name="num" type="number" min="1" max="999" required></label></div>
+    <label>Giáo viên chủ nhiệm<input name="teacher" maxlength="150"></label>
+    <label>Điện thoại (nếu có)<input name="phone" type="tel" maxlength="30"></label>
+    <label>Email (nếu có)<input name="email" type="email" maxlength="150"></label>
+    <div class="row"><button type="button" class="secondary" id="cancelStudent">Hủy</button><button>Lưu hồ sơ</button></div>
+  </form>
+  <form id="violationForm" hidden>
+    <h3 id="forStudent"></h3><p class="muted">Nội dung và ghi chú vi phạm sẽ hiển thị công khai.</p>
+    <label>Thời gian Việt Nam<input name="time" type="datetime-local" required></label>
+    <label>Vi phạm đã xác minh<input name="kind" maxlength="100" required></label>
+    <label>Ghi chú<textarea name="note" maxlength="1000"></textarea></label>
+    <div class="row"><button type="button" class="secondary" id="cancelViolation">Hủy</button><button>Lưu vi phạm</button></div>
+  </form>
+</dialog>
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <details id="maintenance" hidden style="padding:14px;border:1px solid #93a4be;border-radius:14px;margin-bottom:12px">
+<summary style="cursor:pointer;font-weight:700">Năm học, camera và sao lưu</summary>
+<p id="camState"></p><p id="years"></p>
+<button id="copyRoster">Sao lưu danh sách học sinh</button>
+<p class="muted">Lưu trên cùng cơ sở dữ liệu. Khôi phục cập nhật hồ sơ đã lưu, giữ học sinh thêm sau đó và lịch sử vi phạm.</p>
+<select id="snapshots" aria-label="Chọn bản sao lưu"></select>
+<button class="secondary" id="recoverRoster">Khôi phục danh sách</button>
+<p id="maintenanceMsg" role="status"></p></details>
+<form method="dialog" id="prefs">
+    <h2 id="settingsTitle">Cài đặt</h2>
+    <label>Giao diện<select id="theme"><option value="light">Sáng</option><option value="dark">Tối</option><option value="system">Theo thiết bị</option></select></label>
+    <label>Cỡ chữ nhật ký<select id="size"><option value="normal">Tiêu chuẩn</option><option value="large">Lớn</option></select></label>
+    <label>Khi mở trang<select id="initial"><option value="today">Sự kiện hôm nay</option><option value="all">Tất cả các ngày</option></select></label>
+    <label>Tự cập nhật nhật ký<select id="interval"><option value="2">Mỗi 2 giây</option><option value="10">Mỗi 10 giây</option><option value="30">Mỗi 30 giây</option><option value="0">Tắt, dùng nút Làm mới</option></select></label>
+    <p class="muted" id="saveInfo" role="status">Thay đổi được tự lưu trên trình duyệt này.</p>
+    <div class="row"><button type="button" class="secondary" id="defaults">Khôi phục mặc định</button><button>Hoàn tất</button></div>
+  </form>
+</dialog>
+<main>
+  <div class="intro"><div class="row live"><span id="connection" class="connection" role="status">
+        Đang kết nối…
+      </span><button id="reload" class="secondary">↻ Làm mới</button></div>
+    <div class="eyebrow">AN TOÀN HỌC ĐƯỜNG</div>
+    <h1 id="pageTitle">Nhật ký cổng trường</h1>
+    <p id="pageDescription" class="muted">
+      Xem sự kiện, mở ảnh để xem chi tiết và đánh dấu trực tiếp.
+    </p>
+  </div>
+
+  <section id="adminBanner" class="panel admin-banner" hidden>
+    <div>
+      <strong>Chế độ quản trị</strong>
+      <div class="muted">
+        Thêm, chỉnh sửa, xác nhận sự kiện và lưu ảnh đánh dấu.
+      </div>
+    </div>
+    <div class="row">
+      <button id="addButton" type="button">＋ Thêm sự kiện</button>
+      <button id="publicOpen" class="secondary" type="button">
+        Chỉ xem
+      </button>
+    </div>
+  </section>
+
+  <div class="stats">
+    <button class="stat" data-filter="">
+      <span>Tổng sự kiện</span>
+      <strong id="total">0</strong>
+    </button>
+    <button class="stat" data-filter="Cho kiem tra">
+      <span>Chờ kiểm tra</span>
+      <strong id="pending">0</strong>
+    </button>
+    <button class="stat" data-filter="Da xac nhan">
+      <span>Đã xác nhận</span>
+      <strong id="confirmed">0</strong>
+    </button>
+  </div>
+
+  <section class="panel">
+    <div class="filters">
+      <label>Ngày <input id="day" type="date"></label>
+      <button id="todayButton" class="secondary" type="button">
+        Hôm nay
+      </button>
+      <button id="allButton" class="secondary" type="button">
+        Mọi ngày
+      </button>
+
+      <input
+        id="search"
+        type="search"
+        placeholder="Tìm sự kiện hoặc ghi chú…"
+        aria-label="Tìm sự kiện"
+      >
+
+      <select id="statusFilter" aria-label="Trạng thái">
+        <option value="">Tất cả trạng thái</option>
+        <option value="Cho kiem tra">Chờ kiểm tra</option>
+        <option value="Da xac nhan">Đã xác nhận</option>
+        <option value="Nhan nham">Nhận nhầm</option>
+      </select>
+
+      <button
+        id="exportButton"
+        class="secondary"
+        type="button"
+        hidden
+      >
+        Xuất CSV theo ngày
+      </button>
+
+      
+    </div>
+  <details><summary>Lịch sử theo ngày</summary><div id="days" class="day-list"></div></details></section>
+
+  <section class="panel">
+    <h2>Danh sách sự kiện <span id="resultCount" aria-live="polite"></span></h2>
+    <button type="button" class="secondary" id="clearFilters" hidden>Xóa tìm kiếm và trạng thái</button>
+    <p class="muted">
+      Chỉ sự kiện đã xác nhận mới được tính vào danh sách vi phạm.
+    </p>
+
+    <p id="message" class="message" role="alert"></p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ảnh</th>
+            <th>Thời gian Việt Nam</th>
+            <th>Sự kiện</th>
+            <th>Ghi chú</th>
+            <th>Trạng thái</th>
+            <th id="actionsHeading" hidden>Quản lý</th>
+          </tr>
+        </thead>
+        <tbody id="events"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="row" id="paging" hidden><button id="newer" class="secondary">Trước</button><span id="position"></span><button id="older" class="secondary">Sau</button></div>
+  <footer>Nhật ký hiển thị 50 sự kiện mỗi trang.</footer>
+</main>
+
+<dialog id="loginDialog">
+  <div class="dialog-head">
+    <h2>Đăng nhập admin trường</h2>
+    <button id="loginClose" class="secondary" type="button">
+      Đóng
+    </button>
+  </div>
+
+  <form id="loginForm" class="form-grid"><strong id="loginSchool"></strong>
+    <label>Tên đăng nhập<input id="username" autocomplete="username" placeholder="Tên đăng nhập" required></label>
+    <label>
+      Mật khẩu
+      <input
+        id="password"
+        type="password"
+        autocomplete="current-password"
+        required
+      >
+    </label>
+
+    <button id="loginSubmit" type="submit">Đăng nhập</button>
+    <p id="loginError" class="message" role="alert"></p>
+  </form>
+</dialog>
+
+<dialog id="editDialog">
+  <div class="dialog-head">
+    <h2 id="editTitle">Thêm sự kiện</h2>
+    <button id="editClose" class="secondary" type="button">
+      Đóng
+    </button>
+  </div>
+
+  <form id="eventForm" class="form-grid">
+    <label>
+      Thời gian Việt Nam
+      <input id="eventTime" type="datetime-local">
+    </label>
+
+    <label>Trường
+      <input id="eventSchool" list="eventSchoolNames" maxlength="150" placeholder="Để trống nếu chưa xác định">
+      <datalist id="eventSchoolNames"></datalist>
+    </label>
+    <label>
+      Loại sự kiện
+      <input id="eventKind" maxlength="100" required>
+    </label>
+
+    <label>
+      Ghi chú
+      <textarea id="eventNote" rows="3" maxlength="1000"></textarea>
+    </label>
+
+    <label>
+      Trạng thái
+      <select id="eventStatus">
+        <option value="Cho kiem tra">Chờ kiểm tra</option>
+        <option value="Da xac nhan">Đã xác nhận</option>
+        <option value="Nhan nham">Nhận nhầm</option>
+      </select>
+    </label>
+
+    <label id="photoField">
+      Ảnh JPEG — tối đa 2 MB
+      <input id="eventPhoto" type="file" accept="image/jpeg">
+    </label>
+
+    <p id="editPhotoNote" class="muted" hidden>
+      Chỉnh sửa thông tin giữ nguyên ảnh minh chứng.
+    </p>
+
+    <button id="saveButton" type="submit">Lưu sự kiện</button>
+    <p id="formMessage" class="message" role="alert"></p>
+  </form>
+</dialog>
+
+<dialog id="imageDialog">
+  <div class="dialog-head">
+    <div>
+      <h2 id="imageTitle">Ảnh sự kiện</h2>
+      <div id="imageInfo" class="muted"></div>
+    </div>
+
+    <button id="imageClose" class="secondary" type="button">
+      Đóng
+    </button>
+  </div>
+
+  <div class="annotation-tools">
+    <button type="button" data-tool="pen" aria-pressed="true">
+      ✎ Bút
+    </button>
+    <button type="button" data-tool="rect" aria-pressed="false">
+      ▭ Khung
+    </button>
+    <button type="button" data-tool="ellipse" aria-pressed="false">
+      ◯ Khoanh tròn
+    </button>
+    <button type="button" data-tool="arrow" aria-pressed="false">
+      ↗ Mũi tên
+    </button>
+    <button type="button" data-tool="eraser" aria-pressed="false">
+      Tẩy
+    </button>
+
+    <label>
+      Màu
+      <input id="markColor" type="color" value="#ff3030">
+    </label>
+
+    <label>
+      Nét
+      <input id="markSize" type="range" min="1" max="20" value="4">
+    </label>
+
+    <button id="markUndo" type="button" disabled>Hoàn tác</button>
+    <button id="markClear" type="button" disabled>
+      Xóa nét mới
+    </button>
+  </div>
+
+  <div class="image-area">
+    <div id="imageStage" class="image-stage">
+      <img
+        id="sourceImage"
+        alt="Ảnh sự kiện"
+        draggable="false"
+      >
+      <canvas
+        id="markCanvas"
+        width="1"
+        height="1"
+        aria-label="Vẽ đánh dấu trên ảnh"
+      ></canvas>
+    </div>
+  </div>
+
+  <div class="annotation-footer">
+    <span id="markNotice" class="annotation-note" role="status">
+      Đang tải ảnh…
+    </span>
+
+    <div class="row">
+      <button id="markSaveWeb" type="button" hidden disabled>
+        Lưu ảnh lên web
+      </button>
+
+      <button id="markDownload" type="button" disabled>
+        ↓ Tải ảnh đã đánh dấu
+      </button>
+    </div>
+  </div>
+
+  <p class="annotation-note">
+    Khách và admin đều có thể vẽ và tải ảnh.
+    Chỉ admin được lưu ảnh đánh dấu lên website.
+    Ảnh gốc được giữ riêng.
+  </p>
+
+  <p class="annotation-note">
+    Khi mở lại bản đã lưu, nét cũ nằm trong ảnh nền.
+    Hoàn tác và tẩy chỉ áp dụng cho nét mới của lần mở hiện tại.
+  </p>
+</dialog>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const labels = {
+  "Cho kiem tra":"Chờ kiểm tra",
+  "Da xac nhan":"Đã xác nhận",
+  "Nhan nham":"Nhận nhầm"
+};
+
+
+let isAdmin = false;
+let adminView = false;
+let records = [];
+let busy = false;
+let refreshAgain = false;
+
+let editingId = null;
+let signature = "";
+let sessionVersion = 0;
+let checkingSession = false;
+let authBusy = false;
+
+const markCanvas = $("markCanvas");
+const markContext = markCanvas.getContext("2d");
+const sourceImage = $("sourceImage");
+
+let marks = [];
+let currentMark = null;
+let pointerId = null;
+let selectedTool = "pen";
+let imageReady = false;
+let activeImageId = null;
+let imageLoadVersion = 0;
+
+let savingMarks = false;
+let savedMarksSignature = "[]";
+let downloadedMarksSignature = "[]";
+
+function todayVN() {
+  return new Date(Date.now() + 7 * 3600000)
+    .toISOString()
+    .slice(0, 10);
+}
+
+function timeInputVN(time) {
+  return new Date(new Date(time).getTime() + 7 * 3600000)
+    .toISOString()
+    .slice(0, 16);
+}
+
+function displayTime(time) {
+  return new Date(time).toLocaleString("vi-VN", {
+    timeZone:"Asia/Ho_Chi_Minh"
+  });
+}
+
+$("day").value = todayVN();
+
+function updateMarkSaveUI() {
+  $("markSaveWeb").hidden = !isAdmin;
+  $("markSaveWeb").disabled =
+    !isAdmin || !imageReady || savingMarks;
+
+  $("markDownload").disabled = !imageReady;
+  $("imageClose").disabled = savingMarks;
+}
+
+function updateAdminUI() {
+  if(roster.open && roster.dataset.access !== String(isAdmin)) roster.close();
+  for(const id of ["newStudent","editStudent","newViolation","deleteStudent"]) $(id).hidden=!isAdmin;
+  $("addControls").hidden=!isAdmin;
+  if(!isAdmin && $("archiveDialog").open)$("archiveDialog").close();
+  updateArchiveButton();
+  if(!isAdmin&&$("unitDialog").open)$("unitDialog").close();
+  const editing = isAdmin && adminView;
+  document.body.classList.toggle("limited",!canLog());
+  if (!canLog()) {
+    $("imageDialog").close();
+    if(records.some(r=>"image" in r)){records=[];signature=""}
+  }
+  $("adminOpen").hidden = !isAdmin || adminView;
+  roleUI();
+
+  $("adminBanner").hidden = !editing;
+  $("actionsHeading").hidden = !editing;
+  $("exportButton").hidden = !editing;
+
+  $("pageTitle").textContent = editing
+    ? "Quản lý sự kiện"
+    : "Nhật ký cổng trường";
+
+  $("pageDescription").textContent = editing
+    ? "Kiểm tra ảnh, chỉnh sửa thông tin và xác nhận các phát hiện."
+    : !canLog() ? "Chọn ngày để xem sự kiện. Mục chờ kiểm tra chưa được tính là vi phạm." : "Xem sự kiện, mở ảnh để xem chi tiết và đánh dấu trực tiếp.";
+
+  updateMarkSaveUI();
+  renderRecords();
+}
+
+function loseSession() {
+  sessionVersion++;
+  current={role:"guest"};
+  isAdmin = false;
+  adminView = false;
+
+  if ($("editDialog").open) {
+    $("editDialog").close();
+  }
+
+  updateAdminUI();
+  refresh();
+}
+
+async function api(path, body) {
+  const response = await fetch(path, {
+    method:body === undefined ? "GET" : "POST",
+    credentials:"same-origin",
+    cache:"no-store",
+    headers:body === undefined
+      ? {}
+      : {"Content-Type":"application/json"},
+    body:body === undefined
+      ? undefined
+      : JSON.stringify(body)
+  });
+
+  if (!response.ok) {
+    if (response.status === 401 && path !== "/api/login" && path !== "/api/member") {
+      loseSession();
+    }
+
+    let detail = {};
+
+    try {
+      detail = await response.json();
+    } catch (_) {}
+
+    throw new Error(detail.error || `Lỗi ${response.status}`);
+  }
+
+  return response;
+}
+
+async function json(path, body) {
+  return (await api(path, body)).json();
+}
+
+function cell(row, text = "") {
+  const td = document.createElement("td");
+  td.textContent = text;
+  row.append(td);
+  return td;
+}
+
+function action(text, className, callback) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = text;
+  button.className = className;
+  button.onclick = callback;
+  return button;
+}
+
+async function changeStatus(record, status) {
+  try {
+    await json("/api/status", {
+      id:record.id,
+      status
+    });
+
+    signature = "";
+    await refresh();
+  } catch (error) {
+    $("message").textContent = error.message;
+  }
+}
+
+function searchKey(value) {
+  return value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d");
+}
+
+$("clearFilters").onclick = () => {
+  $("search").value = "";
+  $("statusFilter").value = "";
+  renderRecords();
+  $("search").focus();
+};
+
+let logPage=0,lastFilter="";
+$("older").onclick=()=>{logPage++;renderRecords()};
+$("newer").onclick=()=>{logPage--;renderRecords()};
+function renderRecords() {
+  const query = searchKey($("search").value.trim());
+  const status = $("statusFilter").value;
+  document.querySelectorAll("[data-filter]").forEach(b => b.setAttribute("aria-pressed", b.dataset.filter === status));
+  const canEdit = isAdmin && adminView;
+
+  const visible = records.filter(record =>
+    (!status || record.status === status) &&
+    (
+      !query ||
+      searchKey(`${record.kind} ${record.note ?? ""} ${record.school ?? ""}`)
+        .includes(query)
+    )
+  );
+
+  $("clearFilters").hidden = !query && !status;
+  $("resultCount").textContent = `(${visible.length}/${records.length})`;
+  $("total").textContent = records.length;
+
+  $("pending").textContent =
+    records.filter(r => r.status === "Cho kiem tra").length;
+
+  $("confirmed").textContent =
+    records.filter(r => r.status === "Da xac nhan").length;
+
+  $("events").replaceChildren();
+
+  const f=JSON.stringify([query,status,chosenSchool(),$("day").value]);
+  if(f!==lastFilter){logPage=0;lastFilter=f}
+  const pages=Math.ceil(visible.length/50);
+  logPage=Math.max(0,Math.min(logPage,pages-1));
+  $("paging").hidden=pages<2;
+  $("newer").disabled=!logPage;$("older").disabled=logPage>=pages-1;
+  $("position").textContent="Trang "+(logPage+1)+" / "+pages;
+  if (!visible.length) {
+    const row = document.createElement("tr");
+    cell(row, "Không có sự kiện phù hợp.").colSpan =
+      canEdit ? 6 : 5;
+    $("events").append(row);
+    return;
+  }
+
+  for (const record of visible.slice(logPage*50,logPage*50+50)) {
+    const row = document.createElement("tr");
+    const photoCell = cell(row);
+
+    if (record.image) {
+      const image = document.createElement("img");
+      image.src = "/images/" + encodeURIComponent(record.image);
+      image.className = "photo";
+      image.alt = `Ảnh gốc sự kiện ${record.id}`;
+      image.loading = "lazy";
+
+      const button = action(
+        "",
+        "photo-button",
+        () => openImage(record)
+      );
+
+      button.setAttribute(
+        "aria-label",
+        `Xem và đánh dấu ảnh sự kiện ${record.id}`
+      );
+
+      button.append(image);
+      photoCell.append(button);
+    } else {
+      photoCell.textContent = "—";
+    }
+
+    cell(row, displayTime(record.time));
+    line(cell(row, record.kind),"div",record.school||"Chưa phân trường").className="muted";
+    cell(row, record.note);
+
+    const badge = document.createElement("span");
+
+    badge.className = "status " + (
+      record.status === "Da xac nhan"
+        ? "confirmed"
+        : record.status === "Nhan nham"
+          ? "mistake"
+          : "pending"
+    );
+
+    badge.textContent = labels[record.status] || record.status;
+    cell(row).append(badge);
+
+    if (canEdit) {
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      actions.append(
+        action("Sửa", "secondary", () => openEditor(record))
+      );
+
+      if(record.status==="Da xac nhan") actions.append(action("Gắn học sinh","secondary",()=>openRoster(record)));
+      if (record.status === "Cho kiem tra") {
+        actions.append(
+          action("Xác nhận", "secondary", () =>
+            changeStatus(record, "Da xac nhan")
+          ),
+          action("Nhận nhầm", "secondary", () =>
+            changeStatus(record, "Nhan nham")
+          )
+        );
+      }
+
+      actions.append(
+        action("Xóa", "danger", async () => {
+          if (!confirm("Xóa sự kiện, ảnh gốc và ảnh đánh dấu?")) {
+            return;
+          }
+
+          try {
+            await json("/api/delete", {id:record.id});
+            signature = "";
+            await refresh();
+          } catch (error) {
+            $("message").textContent = error.message;
+          }
+        })
+      );
+
+      cell(row).append(actions);
+    }
+
+    $("events").append(row);
+  }
+}
+
+function renderDays(days) {
+  $("days").replaceChildren();
+
+  if (!days.length) {
+    $("days").textContent = "Chưa có lịch sử.";
+    return;
+  }
+
+  for (const item of days) {
+    const button = action(
+      `${item.day.split("-").reverse().join("/")} · ${item.count}`,
+      "",
+      () => {
+        $("day").value = item.day;
+        signature = "";
+        refresh();
+      }
+    );
+
+    if (item.day === $("day").value) {
+      button.classList.add("active");
+    }
+
+    $("days").append(button);
+  }
+}
+
+let displayedDay;
+async function refresh() {
+
+  const selected = $("day").value;
+  const filter=schoolQuery(), role=current.role;
+  $("todayButton").setAttribute("aria-pressed", selected === todayVN());
+  $("allButton").setAttribute("aria-pressed", !selected);
+  if (selected+filter+role !== displayedDay) {
+    displayedDay = selected+filter+role;
+    $("days").replaceChildren();
+    signature = "";
+    records = [];
+    renderRecords();
+    $("events").replaceChildren();
+    $("days").querySelector(".active")?.classList.remove("active");
+    $("connection").textContent = "Đang tải…";
+    $("message").textContent = "";
+  }
+  if (busy) {
+    refreshAgain = true;
+    return;
+  }
+
+  busy = true;
+  const day = $("day").value;
+
+  try {
+    const [data, days] = await Promise.all([
+      json("/api/events?day=" + encodeURIComponent(day)+filter),
+      json("/api/days?all=1"+filter)
+    ]);
+
+    if (filter!==schoolQuery() || role!==current.role || day !== $("day").value) return;
+
+    if (!Array.isArray(data) || !Array.isArray(days)) {
+      throw new Error("API không đúng định dạng.");
+    }
+
+    const next = JSON.stringify({day, data, days});
+
+    if (signature !== next) {
+      records = data;
+      signature = next;
+      renderRecords();
+      renderDays(days);
+    }
+
+    $("connection").textContent = "● Đã kết nối";
+    $("connection").classList.remove("offline");
+    $("message").textContent = "";
+  } catch (error) {
+    if (filter!==schoolQuery() || role!==current.role || day !== $("day").value) return;
+    $("connection").textContent = "● Mất kết nối";
+    $("connection").classList.add("offline");
+    $("message").textContent = error.message;
+  } finally {
+    busy = false;
+
+    if (refreshAgain) {
+      refreshAgain = false;
+      void refresh();
+    }
+  }
+}
+
+async function checkSession() {
+  if (checkingSession || authBusy) return;
+
+  checkingSession = true;
+  const version = sessionVersion;
+
+  try {
+    const result = await json("/api/me");
+
+    if (version !== sessionVersion || authBusy) return;
+
+
+    current=result;
+
+    syncPrivilege();
+
+    if (!isAdmin) {
+      adminView = false;
+    }
+
+    refresh();
+  } catch (_) {
+    if (
+      version === sessionVersion &&
+      isAdmin &&
+      !authBusy
+    ) {
+      loseSession();
+    }
+  } finally {
+    checkingSession = false;
+  }
+}
+
+function openEditor(record = null) {
+  if (!isAdmin || !adminView) return;
+
+  editingId = record ? record.id : null;
+
+  $("eventForm").reset();
+  $("formMessage").textContent = "";
+
+  $("editTitle").textContent =
+    record ? "Sửa sự kiện" : "Thêm sự kiện";
+
+  $("eventTime").value =
+    record ? timeInputVN(record.time) : "";
+
+  $("eventSchool").value=record ? record.school : chosenSchool()||"";
+  $("eventKind").value =
+    record ? record.kind : "Nghi không đội mũ";
+
+  $("eventNote").value = record ? record.note : "";
+  $("eventStatus").disabled=!isAdmin;
+  $("eventStatus").value =
+    record ? record.status : "Cho kiem tra";
+
+  $("photoField").hidden = !!record;
+  $("editPhotoNote").hidden = !record;
+
+  $("editDialog").showModal();
+}
+
+let memberLogin=false;
+$("memberOpen").onclick=()=>{$("loginOpen").click();memberLogin=true;$("loginDialog").querySelector("h2").textContent="Giáo viên, phụ huynh và bảo vệ"};
+$("loginOpen").onclick = () => {
+  memberLogin=false;$("loginDialog").querySelector("h2").textContent="Đăng nhập admin trường";
+  if(!chosenSchool())return;
+  $("loginSchool").textContent=chosenSchool();
+  $("loginError").textContent = "";
+  $("loginDialog").showModal();
+  $("username").focus();
+};
+
+$("loginClose").onclick = () => $("loginDialog").close();
+$("editClose").onclick = () => $("editDialog").close();
+
+$("loginForm").onsubmit = async event => {
+  event.preventDefault();
+
+  authBusy = true;
+  sessionVersion++;
+  $("loginSubmit").disabled = true;
+  $("loginError").textContent = "";
+
+  try {
+    current=await json(memberLogin?"/api/member":"/api/login", {
+      username:$("username").value,school:chosenSchool(),
+      password:$("password").value
+    });
+
+
+    syncPrivilege();
+    adminView = isAdmin;
+
+    $("password").value = "";
+    $("loginDialog").close();
+
+    updateAdminUI();
+    await refresh();
+  } catch (error) {
+    $("loginError").textContent = error.message;
+  } finally {
+    authBusy = false;
+    $("loginSubmit").disabled = false;
+  }
+};
+
+$("logoutButton").onclick = async () => {
+  if (savingMarks) {
+    $("message").textContent =
+      "Vui lòng chờ lưu ảnh xong rồi đăng xuất.";
+    return;
+  }
+
+  authBusy = true;
+  sessionVersion++;
+  $("logoutButton").disabled = true;
+
+  try {
+    await json("/api/logout", {});
+    loseSession();
+  } catch (error) {
+    $("message").textContent =
+      "Chưa đăng xuất được: " + error.message;
+  } finally {
+    authBusy = false;
+    $("logoutButton").disabled = false;
+  }
+};
+
+$("adminOpen").onclick = async () => {
+  await checkSession();
+
+  if (!isAdmin) {
+    $("loginDialog").showModal();
+    return;
+  }
+
+  adminView = true;
+  updateAdminUI();
+};
+
+$("publicOpen").onclick = () => {
+  adminView = false;
+  updateAdminUI();
+};
+
+$("addButton").onclick = () => openEditor();
+
+function readFileBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      resolve(String(reader.result).split(",")[1]);
+    };
+
+    reader.onerror = () => {
+      reject(new Error("Không đọc được ảnh."));
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
+
+$("eventForm").onsubmit = async event => {
+  event.preventDefault();
+
+  if (!isAdmin || !adminView) return;
+
+  $("saveButton").disabled = true;
+  $("formMessage").textContent = "";
+
+  try {
+    const entered = $("eventTime").value;
+
+    const payload = {
+      school:$("eventSchool").value.trim(),
+      kind:$("eventKind").value,
+      note:$("eventNote").value,
+      status:$("eventStatus").value,
+      time:entered
+        ? entered + (entered.length === 16 ? ":00+07:00" : "+07:00")
+        : undefined
+    };
+
+    if (editingId !== null) {
+      payload.id = editingId;
+      await json("/api/update", payload);
+    } else {
+      const file = $("eventPhoto").files[0];
+
+      if (file) {
+        if (file.size > 2000000) {
+          throw new Error("Ảnh tối đa 2 MB.");
+        }
+
+        if (file.type && file.type !== "image/jpeg") {
+          throw new Error("Vui lòng chọn ảnh JPEG.");
+        }
+
+        payload.image = await readFileBase64(file);
+      }
+
+      await json("/api/events", payload);
+    }
+
+    $("editDialog").close();
+    await syncDashboard();
+    if($("bySchool").value)$("bySchool").value=payload.school?"s:"+payload.school:"unknown";
+    drawDashboard();
+    if ($("day").value) $("day").value = entered.slice(0,10) || todayVN();
+    signature = "";
+    await refresh();
+  } catch (error) {
+    $("formMessage").textContent = error.message;
+  } finally {
+    $("saveButton").disabled = false;
+  }
+};
+
+$("todayButton").onclick = () => {
+  $("day").value = todayVN();
+  signature = "";
+  refresh();
+};
+
+$("allButton").onclick = () => {
+  $("day").value = "";
+  signature = "";
+  refresh();
+};
+
+$("day").onchange = () => {
+  signature = "";
+  refresh();
+};
+
+$("search").oninput = renderRecords;
+$("statusFilter").onchange = renderRecords;
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = filename;
+
+  document.body.append(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+$("exportButton").onclick = async () => {
+  if (!isAdmin || !adminView) return;
+
+  try {
+    const response = await api(
+      "/api/export?day=" + encodeURIComponent($("day").value)+schoolQuery()
+    );
+
+    downloadBlob(
+      await response.blob(),
+      "su-kien-" + ($("day").value || "tat-ca") + ".csv"
+    );
+  } catch (error) {
+    $("message").textContent = error.message;
+  }
+};
+
+const defaults = {theme:"light", size:"normal", initial:"today", interval:"2"};
+const scheme = matchMedia("(prefers-color-scheme: dark)");
+let poll;
+function applyPreferences() {
+  document.body.classList.toggle("dark", $("theme").value === "dark" ||
+    ($("theme").value === "system" && scheme.matches));
+  document.body.classList.toggle("large", $("size").value === "large");
+  clearInterval(poll);
+  const seconds = Number($("interval").value);
+  if (seconds) poll = setInterval(() => {
+    if (!document.hidden && !document.querySelector("main").hidden) refresh();
+  }, seconds * 1000);
+}
+function savePrefs() {
+  applyPreferences();
+  try {
+    for (const key in defaults) localStorage.setItem("gate-"+key, $(key).value);
+    $("saveInfo").textContent = "Đã lưu trên trình duyệt này.";
+  } catch {
+    $("saveInfo").textContent = "Trình duyệt chặn lưu. Cài đặt chỉ áp dụng đến khi tải lại.";
+  }
+}
+for (const key in defaults) {
+  try { $(key).value = localStorage.getItem("gate-"+key) || defaults[key]; } catch {}
+  if (!$(key).value) $(key).value = defaults[key];
+}
+if ($("initial").value === "all") $("day").value = "";
+applyPreferences();
+scheme.addEventListener("change", applyPreferences);
+$("prefs").onchange = savePrefs;
+$("defaults").onclick = () => {
+  for (const key in defaults) $(key).value = defaults[key];
+  savePrefs();
+};
+async function maintenance(action){
+ const school=chosenSchool();
+ const msg=$("maintenanceMsg");
+ msg.textContent="Đang tải…";
+ $("copyRoster").disabled=$("recoverRoster").disabled=true;
+ try{
+   const data=await json("/api/manage",{school,action,batch:$("snapshots").value});
+   if(action==="recover"){alert("Đã khôi phục "+data.count+" hồ sơ.");location.reload();return}
+   const c=data.camera;
+   $("camState").textContent=!c?"Camera · Chưa có tín hiệu":"Camera · "+(Date.now()-c.seen<95000?"Đang kết nối":"Mất tín hiệu")+" · "+new Date(c.seen).toLocaleString("vi-VN")+(c.sent?" · Sự kiện gần nhất "+new Date(c.sent).toLocaleString("vi-VN"):"");
+   $("years").textContent=data.classes.map(x=>x.room+" ("+x.n+") · "+(x.cohort||"Chưa gán năm")).join(" | ");
+   $("snapshots").replaceChildren(...data.copies.map(x=>new Option(new Date(x.at.replace(" ","T")+"Z").toLocaleString("vi-VN")+" · "+x.n+" học sinh",x.batch)));
+   msg.textContent=action==="backup"?"Đã sao lưu.":data.copies.length?"":"Chưa có bản sao.";
+ }catch(e){msg.textContent=e.message}
+ finally{$("copyRoster").disabled=false;$("recoverRoster").disabled=!$("snapshots").value}
+}
+$("copyRoster").onclick=()=>maintenance("backup");
+$("recoverRoster").onclick=()=>{if(confirm("Ghi đè thông tin và lớp của các học sinh trong bản sao đã chọn?"))maintenance("recover")};
+$("settingsOpen").onclick=()=>{
+ $("maintenance").hidden=!isAdmin||!chosenSchool();
+ $("maintenance").open=false;
+ $("settings").showModal();
+ if(!$("maintenance").hidden){$("snapshots").replaceChildren();maintenance("read")}
+};
+$("reload").onclick = async () => {
+  $("reload").disabled = true;
+  $("connection").textContent = "Đang tải…";
+  try { await refresh(); } finally {
+    $("reload").disabled = false;
+
+  }
+};
+document.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => {
+  $("statusFilter").value = b.dataset.filter;
+  renderRecords();
+});
+
+// ================= ĐÁNH DẤU ẢNH =================
+
+function markMessage(text) {
+  $("markNotice").textContent = text;
+}
+
+function setTool(tool) {
+  finishMark();
+  selectedTool = tool;
+
+  document.querySelectorAll("[data-tool]").forEach(button => {
+    button.setAttribute(
+      "aria-pressed",
+      String(button.dataset.tool === tool)
+    );
+  });
+
+  markCanvas.style.cursor =
+    tool === "eraser" ? "cell" : "crosshair";
+}
+
+function paintMark(ctx, mark) {
+  if (!mark.points.length) return;
+
+  ctx.save();
+
+  ctx.globalCompositeOperation =
+    mark.tool === "eraser" ? "destination-out" : "source-over";
+
+  ctx.strokeStyle = mark.color;
+  ctx.fillStyle = mark.color;
+  ctx.lineWidth = mark.width;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  const first = mark.points[0];
+  const last = mark.points[mark.points.length - 1];
+
+  if (mark.tool === "pen" || mark.tool === "eraser") {
+    if (mark.points.length === 1) {
+      ctx.beginPath();
+      ctx.arc(first.x, first.y, mark.width / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(first.x, first.y);
+
+      for (const point of mark.points.slice(1)) {
+        ctx.lineTo(point.x, point.y);
+      }
+
+      ctx.stroke();
+    }
+  } else if (mark.tool === "rect") {
+    ctx.strokeRect(
+      first.x,
+      first.y,
+      last.x - first.x,
+      last.y - first.y
+    );
+  } else if (mark.tool === "ellipse") {
+    ctx.beginPath();
+
+    ctx.ellipse(
+      (first.x + last.x) / 2,
+      (first.y + last.y) / 2,
+      Math.max(Math.abs(last.x - first.x) / 2, .1),
+      Math.max(Math.abs(last.y - first.y) / 2, .1),
+      0,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.stroke();
+  } else if (mark.tool === "arrow") {
+    const angle = Math.atan2(
+      last.y - first.y,
+      last.x - first.x
+    );
+
+    const distance = Math.hypot(
+      last.x - first.x,
+      last.y - first.y
+    );
+
+    if (distance > 0) {
+      const head = Math.min(
+        distance * .5,
+        Math.max(mark.width * 4, 12)
+      );
+
+      ctx.beginPath();
+      ctx.moveTo(first.x, first.y);
+      ctx.lineTo(last.x, last.y);
+
+      ctx.moveTo(
+        last.x - head * Math.cos(angle - Math.PI / 6),
+        last.y - head * Math.sin(angle - Math.PI / 6)
+      );
+
+      ctx.lineTo(last.x, last.y);
+
+      ctx.lineTo(
+        last.x - head * Math.cos(angle + Math.PI / 6),
+        last.y - head * Math.sin(angle + Math.PI / 6)
+      );
+
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
+}
+
+function redrawMarks() {
+  if (!markContext) return;
+
+  markContext.clearRect(
+    0,
+    0,
+    markCanvas.width,
+    markCanvas.height
+  );
+
+  for (const mark of marks) {
+    paintMark(markContext, mark);
+  }
+
+  if (currentMark) {
+    paintMark(markContext, currentMark);
+  }
+
+  const hasMarks = marks.length > 0 || currentMark !== null;
+
+  $("markUndo").disabled = !hasMarks;
+  $("markClear").disabled = !hasMarks;
+}
+
+function markPoint(event) {
+  const rect = markCanvas.getBoundingClientRect();
+
+  return {
+    x:Math.max(
+      0,
+      Math.min(
+        markCanvas.width,
+        (event.clientX - rect.left) * markCanvas.width / rect.width
+      )
+    ),
+    y:Math.max(
+      0,
+      Math.min(
+        markCanvas.height,
+        (event.clientY - rect.top) * markCanvas.height / rect.height
+      )
+    )
+  };
+}
+
+function finishMark() {
+  if (!currentMark) return;
+
+  marks.push(currentMark);
+  currentMark = null;
+
+  const previous = pointerId;
+  pointerId = null;
+
+  if (
+    previous !== null &&
+    markCanvas.hasPointerCapture(previous)
+  ) {
+    markCanvas.releasePointerCapture(previous);
+  }
+
+  redrawMarks();
+
+  markMessage(
+    "Đã thêm " + marks.length +
+    " nét. Bạn có thể tải ảnh" +
+    (isAdmin ? " hoặc lưu lên web." : ".")
+  );
+}
+
+function fitImageStage() {
+  if (!imageReady) return;
+
+  const ratio =
+    sourceImage.naturalWidth / sourceImage.naturalHeight;
+
+  const preferredWidth =
+    Math.max(120, window.innerHeight * .62 * ratio);
+
+  $("imageStage").style.width =
+    Math.min(sourceImage.naturalWidth, preferredWidth) + "px";
+}
+
+function hasUnkeptMarks() {
+  const current = JSON.stringify(marks);
+
+  return (
+    current !== savedMarksSignature &&
+    current !== downloadedMarksSignature
+  );
+}
+
+async function openImage(record) {
+  if (savingMarks) return;
+
+  finishMark();
+
+  if (
+    $("imageDialog").open &&
+    hasUnkeptMarks() &&
+    !confirm("Mở ảnh khác? Các nét chưa lưu hoặc tải sẽ mất.")
+  ) {
+    return;
+  }
+
+  marks = [];
+  currentMark = null;
+  pointerId = null;
+  imageReady = false;
+  activeImageId = record.id;
+
+  savedMarksSignature = "[]";
+  downloadedMarksSignature = "[]";
+
+  const version = ++imageLoadVersion;
+
+  sourceImage.removeAttribute("src");
+  markCanvas.width = 1;
+  markCanvas.height = 1;
+
+  redrawMarks();
+  updateMarkSaveUI();
+
+  $("imageTitle").textContent = "Ảnh sự kiện #" + record.id;
+  $("imageInfo").textContent = displayTime(record.time);
+
+  markMessage("Đang tải ảnh…");
+
+  if (!$("imageDialog").open) {
+    $("imageDialog").showModal();
+  }
+
+  try {
+    if (!markContext) {
+      throw new Error("Trình duyệt không hỗ trợ công cụ vẽ.");
+    }
+
+    let response = await fetch(
+      "/api/annotation?id=" + encodeURIComponent(record.id),
+      {
+        credentials:"same-origin",
+        cache:"no-store"
+      }
+    );
+
+    const hasSavedImage = response.ok;
+
+    if (response.status === 404) {
+      response = await fetch(
+        "/images/" + encodeURIComponent(record.image),
+        {cache:"no-store"}
+      );
+    }
+
+    if (!response.ok) {
+      throw new Error("Không tải được ảnh.");
+    }
+
+    const blob = await response.blob();
+    const imageURL = URL.createObjectURL(blob);
+
+    try {
+      const image = new Image();
+
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(
+          new Error("Ảnh không hợp lệ.")
+        );
+        image.src = imageURL;
+      });
+
+      if (
+        version !== imageLoadVersion ||
+        !$("imageDialog").open
+      ) {
+        return;
+      }
+
+      sourceImage.src = imageURL;
+      await sourceImage.decode();
+
+      if (
+        version !== imageLoadVersion ||
+        !$("imageDialog").open
+      ) {
+        return;
+      }
+
+      markCanvas.width = image.naturalWidth;
+      markCanvas.height = image.naturalHeight;
+      imageReady = true;
+
+      fitImageStage();
+      redrawMarks();
+      setTool("pen");
+      updateMarkSaveUI();
+
+      markMessage(
+        hasSavedImage
+          ? "Đang xem bản đánh dấu đã lưu. Bạn có thể vẽ thêm."
+          : "Chọn công cụ rồi kéo trên ảnh để đánh dấu."
+      );
+    } finally {
+      URL.revokeObjectURL(imageURL);
+    }
+  } catch (error) {
+    if (version === imageLoadVersion) {
+      imageReady = false;
+      updateMarkSaveUI();
+      markMessage(error.message);
+    }
+  }
+}
+
+document.querySelectorAll("[data-tool]").forEach(button => {
+  button.onclick = () => setTool(button.dataset.tool);
+});
+
+$("markColor").oninput = () => {
+  if (selectedTool === "eraser") setTool("pen");
+};
+
+markCanvas.addEventListener("pointerdown", event => {
+  if (
+    !imageReady ||
+    pointerId !== null ||
+    event.button !== 0
+  ) {
+    return;
+  }
+
+  event.preventDefault();
+
+  pointerId = event.pointerId;
+  markCanvas.setPointerCapture(pointerId);
+
+  const rect = markCanvas.getBoundingClientRect();
+
+  currentMark = {
+    tool:selectedTool,
+    color:$("markColor").value,
+    width:Number($("markSize").value) *
+      markCanvas.width / rect.width,
+    points:[markPoint(event)]
+  };
+
+  redrawMarks();
+});
+
+markCanvas.addEventListener("pointermove", event => {
+  if (
+    event.pointerId !== pointerId ||
+    !currentMark
+  ) {
+    return;
+  }
+
+  event.preventDefault();
+
+  if (
+    currentMark.tool === "pen" ||
+    currentMark.tool === "eraser"
+  ) {
+    const samples = event.getCoalescedEvents
+      ? event.getCoalescedEvents()
+      : [];
+
+    for (const sample of samples.length ? samples : [event]) {
+      currentMark.points.push(markPoint(sample));
+    }
+  } else {
+    currentMark.points = [
+      currentMark.points[0],
+      markPoint(event)
+    ];
+  }
+
+  redrawMarks();
+});
+
+markCanvas.addEventListener("pointerup", event => {
+  if (event.pointerId === pointerId) finishMark();
+});
+
+markCanvas.addEventListener("pointercancel", event => {
+  if (event.pointerId === pointerId) finishMark();
+});
+
+markCanvas.addEventListener("lostpointercapture", finishMark);
+
+$("markUndo").onclick = () => {
+  finishMark();
+  marks.pop();
+  redrawMarks();
+  markMessage("Đã hoàn tác một nét mới.");
+};
+
+$("markClear").onclick = () => {
+  finishMark();
+
+  if (
+    !marks.length ||
+    !confirm("Xóa các nét mới vẽ trong lần mở này?")
+  ) {
+    return;
+  }
+
+  marks = [];
+  redrawMarks();
+  markMessage("Đã xóa các nét mới.");
+};
+
+function makeOutputCanvas() {
+  const output = document.createElement("canvas");
+
+  output.width = markCanvas.width;
+  output.height = markCanvas.height;
+
+  const ctx = output.getContext("2d");
+
+  if (!ctx) {
+    throw new Error("Không tạo được ảnh xuất.");
+  }
+
+  ctx.drawImage(
+    sourceImage,
+    0,
+    0,
+    output.width,
+    output.height
+  );
+
+  ctx.drawImage(markCanvas, 0, 0);
+
+  return output;
+}
+
+function canvasBlob(canvas) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => {
+      if (blob) {
+        resolve(blob);
+      } else {
+        reject(new Error("Không xuất được PNG."));
+      }
+    }, "image/png");
+  });
+}
+
+$("markDownload").onclick = async () => {
+  if (!imageReady) return;
+
+  finishMark();
+
+  const version = imageLoadVersion;
+  const id = activeImageId;
+  const snapshot = JSON.stringify(marks);
+
+  try {
+    const blob = await canvasBlob(makeOutputCanvas());
+
+    downloadBlob(
+      blob,
+      `su-kien-${id}-danh-dau.png`
+    );
+
+    if (version === imageLoadVersion) {
+      downloadedMarksSignature = snapshot;
+      markMessage("Đã tạo PNG để tải xuống.");
+    }
+  } catch (error) {
+    if (version === imageLoadVersion) {
+      markMessage(error.message);
+    }
+  }
+};
+
+$("markSaveWeb").onclick = async () => {
+  if (!isAdmin || !imageReady || savingMarks) return;
+
+  finishMark();
+
+  savingMarks = true;
+  updateMarkSaveUI();
+
+  const id = activeImageId;
+  const version = imageLoadVersion;
+  const snapshot = JSON.stringify(marks);
+
+  markMessage("Đang lưu ảnh lên website…");
+
+  try {
+    const blob = await canvasBlob(makeOutputCanvas());
+
+    if (blob.size > 8000000) {
+      throw new Error("Ảnh vượt quá 8 MB.");
+    }
+
+    const response = await fetch(
+      "/api/annotation?id=" + encodeURIComponent(id),
+      {
+        method:"POST",
+        credentials:"same-origin",
+        headers:{"Content-Type":"image/png"},
+        body:blob
+      }
+    );
+
+    if (response.status === 401) {
+      loseSession();
+    }
+
+    if (!response.ok) {
+      let detail = {};
+
+      try {
+        detail = await response.json();
+      } catch (_) {}
+
+      throw new Error(
+        detail.error || "Không lưu được ảnh lên website."
+      );
+    }
+
+    if (version === imageLoadVersion) {
+      savedMarksSignature = snapshot;
+
+      markMessage(
+        "Đã lưu ảnh đánh dấu lên website. Ảnh gốc được giữ riêng."
+      );
+    }
+  } catch (error) {
+    if (version === imageLoadVersion) {
+      markMessage(error.message);
+    }
+  } finally {
+    savingMarks = false;
+    updateMarkSaveUI();
+  }
+};
+
+function closeImage() {
+  if (savingMarks) {
+    markMessage("Đang lưu ảnh, vui lòng chờ.");
+    return;
+  }
+
+  finishMark();
+
+  if (
+    hasUnkeptMarks() &&
+    !confirm("Đóng ảnh? Các nét chưa lưu hoặc tải xuống sẽ mất.")
+  ) {
+    return;
+  }
+
+  $("imageDialog").close();
+}
+
+$("imageClose").onclick = closeImage;
+
+$("imageDialog").addEventListener("cancel", event => {
+  event.preventDefault();
+  closeImage();
+});
+
+$("imageDialog").addEventListener("close", () => {
+  imageLoadVersion++;
+  imageReady = false;
+
+  const previous = pointerId;
+
+  pointerId = null;
+  currentMark = null;
+
+  if (
+    previous !== null &&
+    markCanvas.hasPointerCapture(previous)
+  ) {
+    markCanvas.releasePointerCapture(previous);
+  }
+
+  marks = [];
+  activeImageId = null;
+
+  sourceImage.removeAttribute("src");
+  markCanvas.width = 1;
+  markCanvas.height = 1;
+
+  redrawMarks();
+  updateMarkSaveUI();
+});
+
+window.addEventListener("resize", fitImageStage);
+
+const roster=$("roster");
+let students=[], room="", student=null, sourceEvent=null, rosterVersion=0;
+const school=$("schools");
+function panel(id){
+  for(const key of ["browse","profile","studentForm","violationForm"]) $(key).hidden=key!==id;
+  $("studentError").textContent="";
+  roster.scrollTop=0;
+}
+async function rosterTask(fn){
+  try {await fn()} catch(e){
+    if(roster.open){
+      $("studentError").textContent=e.message;
+      roster.scrollTop=0;
+    }
+  }
+}
+function clearRoster(){
+  rosterVersion++;
+  students=[]; student=sourceEvent=null; room="";
+  for(const id of ["rooms","schools","schoolNames","roll","rollCount","fullName","facts","historyList","linkHint","forStudent","studentError"]) $(id).replaceChildren();
+  $("lookup").value="";
+  $("studentForm").reset(); $("violationForm").reset();
+  $("portrait").removeAttribute("src");
+}
+roster.onclose=()=>{
+  clearRoster();
+  if(!$("directory").hidden)reloadDirectory();
+};
+$("exitRoster").onclick=()=>roster.close();
+$("studentsOpen").onclick=()=>{
+  filterDirectory(chosenSchool()||"");
+  if(location.hash==="#hoc-sinh")showDirectory();else location.hash="hoc-sinh";
+};
+function openRoster(record=null,mine=false){
+  if(record && !isAdmin)return;
+  roster.dataset.access=String(isAdmin);
+  clearRoster(); sourceEvent=record;
+  panel("browse");
+  $("linkHint").textContent=record ? "Chọn học sinh cho sự kiện “"+record.kind+"” · "+displayTime(record.time) : isAdmin ? "Quản trị · Hồ sơ và vi phạm hiển thị công khai." : "Chỉ xem · Chọn lớp rồi chọn tên học sinh.";
+  roster.showModal();
+  rosterTask(()=>loadRoster(null,mine));
+}
+async function loadRoster(selectId,mine=false){
+  const v=++rosterVersion;
+  let [data,units]=await Promise.all([json("/api/students"),json("/api/directory")]);
+  catalog=units;
+  if(v!==rosterVersion||!roster.open)return;
+  if(current.role==="manager"&&isAdmin){
+    data=data.filter(s=>s.school===current.school);catalog=units.filter(u=>u.school===current.school);
+  }
+  if(sourceEvent?.school)data=data.filter(s=>s.school===sourceEvent.school);
+  if(!mine && !sourceEvent && chosenSchool())data=data.filter(s=>s.school===chosenSchool());
+  if(mine) data=data.filter(s=>current.role==="teacher"?s.school===current.school&&s.room===current.room:s.id===current.child);
+  if(mine&&current.child)selectId=current.child;
+  students=data;
+  const names=[...new Set(data.map(s=>s.school))];
+  school.replaceChildren(...names.map(n=>new Option(n,n)));
+  $("schoolNames").replaceChildren(...names.map(n=>new Option(n,n)));
+  school.disabled=!names.length;
+  const selected=data.find(s=>s.id===selectId);
+  if(selected) school.value=selected.school;
+  chooseRoom(selected?.room);
+  if(selected) await showProfile(selected.id);
+}
+function chooseRoom(next){
+  const rooms=[...new Set(students.filter(s=>s.school===school.value).map(s=>s.room))].sort((a,b)=>a.localeCompare(b,"vi",{numeric:true}));
+  room=next||rooms[0]||"";
+  $("rooms").replaceChildren(...rooms.map(r=>{
+    const b=action(r,r===room?"":"secondary",()=>chooseRoom(r));
+    b.setAttribute("aria-pressed",r===room);
+    return b;
+  }));
+  $("lookup").value="";
+  listStudents();
+}
+school.onchange=()=>chooseRoom();
+$("lookup").oninput=listStudents;
+function listStudents(){
+  const q=searchKey($("lookup").value.trim());
+  const rows=students.filter(s=>s.school===school.value&&s.room===room&&
+    (searchKey(s.name).includes(q)||searchKey(s.code)===q||(q.length<=3 && Number(q)===s.num)));
+  $("rollCount").textContent=room ? room+" · "+rows.length+" học sinh" : "Chưa có hồ sơ";
+  $("roll").replaceChildren(...rows.map(s=>action(String(s.num).padStart(2,"0")+"　"+s.name+" · "+s.code,"secondary",()=>rosterTask(()=>showProfile(s.id)))));
+  if(!rows.length)$("roll").textContent=students.length?"Không tìm thấy học sinh.":isAdmin?"Nhấn Thêm học sinh để tạo lớp đầu tiên.":"Chưa có học sinh.";
+}
+function line(parent,tag,value){
+  const el=document.createElement(tag);
+  el.textContent=value;
+  parent.append(el);
+  return el;
+}
+async function showProfile(id){
+  const v=++rosterVersion;
+  const data=await json("/api/student?id="+id);
+  if(v!==rosterVersion||!roster.open)return;
+  student=data.student;
+  panel("profile");
+  $("portrait").hidden=!student.avatar;
+  if(student.avatar)$("portrait").src="data:image/jpeg;base64,"+student.avatar;
+  else $("portrait").removeAttribute("src");
+  $("fullName").textContent=student.name+" · "+student.code;
+  $("facts").replaceChildren();
+  for(const [key,label] of Object.entries({school:"Trường",room:"Lớp",num:"Số thứ tự",teacher:"Giáo viên chủ nhiệm",phone:"Điện thoại",email:"Email"})){
+    line($("facts"),"dt",label);line($("facts"),"dd",student[key]===null?"Riêng tư":student[key]||"Chưa cập nhật");
+  }
+  $("attach").hidden=!isAdmin||!sourceEvent;
+  const list=$("historyList");
+  list.replaceChildren();
+  if(!data.history.length) list.textContent=data.restricted?"Lịch sử được giới hạn quyền xem.":"Chưa ghi nhận vi phạm.";
+  const recent=data.history.filter(v=>Date.parse(v.time)>=Date.now()-30*86400000 && Date.parse(v.time)<=Date.now()).length;
+  if(recent>=3)line(list,"strong","⚠ "+recent+" vi phạm trong 30 ngày qua").style.color="#bc6210";
+  for(const item of data.history){
+    const card=line(list,"article","");
+    line(card,"strong",item.kind);
+    line(card,"div",displayTime(item.time)+(item.incident_room?" · Lớp "+item.incident_room:"")+(item.event?" · Nhật ký #"+item.event:" · Nhập tay")).className="muted";
+    if(item.note) line(card,"p",item.note);
+    if(isAdmin) card.append(action("Gỡ khỏi hồ sơ","danger",()=>{
+      if(confirm("Gỡ vi phạm này khỏi hồ sơ "+student.name+"? Nhật ký cổng trường vẫn được giữ.")) saveHistory({remove:item.id});
+    }));
+  }
+}
+$("deleteStudent").onclick=()=>{
+  if (!isAdmin || !student) return;
+  const {id,name,school:schoolName,room:className,num}=student;
+  if (!confirm(`Chuyển vào thùng rác hồ sơ ${name} · STT ${num} · Lớp ${className} · ${schoolName}?\n\nHồ sơ sẽ ẩn khỏi danh sách. Admin có thể khôi phục cả hồ sơ và lịch sử vi phạm.`)) return;
+  const v=rosterVersion;
+  roster.inert=true;
+  rosterTask(async()=>{
+    await json("/api/student/delete",{id,name,school:schoolName,room:className,num});
+    if (!roster.open || v!==rosterVersion) return;
+    if(!$("directory").hidden){roster.close();return}
+    student=null;
+    students=students.filter(s=>s.id!==id);
+    const next=students.find(s=>s.school===schoolName && s.room===className) ||
+      students.find(s=>s.school===schoolName);
+    school.replaceChildren(...[...new Set(students.map(s=>s.school))].map(n=>new Option(n,n)));
+    $("schoolNames").replaceChildren(...Array.from(school.options,o=>new Option(o.value,o.value)));
+    school.disabled=!students.length;
+    if(next) school.value=next.school;
+    chooseRoom(next?.room);
+    panel("browse");
+    $("linkHint").textContent="Đã chuyển vào thùng rác hồ sơ "+name+".";
+  }).finally(()=>roster.inert=false);
+};
+$("backList").onclick=()=>$("directory").hidden?panel("browse"):roster.close();
+function editPupil(s){
+  student=s;
+  panel("studentForm");
+  $("studentTitle").textContent=s?"Sửa hồ sơ":"Thêm học sinh";
+  const f=$("studentForm"); f.reset();
+  for(const [k,value] of Object.entries(s||{school:sourceEvent?.school||school.value,room})){
+    if(f.elements.namedItem(k)) f.elements.namedItem(k).value=value;
+  }
+  fillNames("schoolNames",allSchools());
+  suggestRoom();
+  if(!s&&!$("directory").hidden){
+    const members=pupils.filter(p=>p.school===f.elements.school.value&&p.room===f.elements.room.value);
+    const used=new Set(members.map(p=>p.num));
+    let num=1;while(used.has(num))num++;
+    if(num<=999)f.elements.num.value=num;
+    f.elements.teacher.value=members.find(p=>p.teacher)?.teacher||"";
+  }
+  f.elements.namedItem("name").focus();
+}
+$("newStudent").onclick=()=>editPupil(null);
+$("editStudent").onclick=()=>editPupil(student);
+$("cancelStudent").onclick=()=>student?panel("profile"):$("backList").click();
+$("studentForm").onsubmit=e=>{
+  e.preventDefault();
+  const f=e.currentTarget, btn=e.submitter, v=rosterVersion;
+  const body=Object.fromEntries(new FormData(f));
+  if(student) body.id=student.id;
+  btn.disabled=true;
+  rosterTask(async()=>{
+    body.avatar=await avatarData($("avatarInput").files[0]);
+    const result=await json("/api/student",body);
+    if(v===rosterVersion&&roster.open){
+      if(!$("directory").hidden){
+        if(openedClass && (body.school.trim()!==openedClass.school || body.room.trim().toUpperCase()!==openedClass.room))openedClass=null;
+        filterDirectory(body.school.trim(),body.room.trim().toUpperCase());
+      }
+      await loadRoster(result.id);
+    }
+  }).finally(()=>btn.disabled=false);
+};
+$("newViolation").onclick=()=>{
+  panel("violationForm");
+  $("forStudent").textContent="Ghi vi phạm · "+student.name;
+  $("violationForm").reset();
+  $("violationForm").elements.time.value=timeInputVN(Date.now());
+};
+$("cancelViolation").onclick=()=>panel("profile");
+$("violationForm").onsubmit=e=>{
+  e.preventDefault();
+  const b=Object.fromEntries(new FormData(e.currentTarget));
+  b.time+="+07:00";
+  saveHistory(b);
+};
+$("attach").onclick=()=>{
+  if(sourceEvent&&confirm("Loại sự kiện và thời gian sẽ hiển thị công khai. Gắn “"+sourceEvent.kind+"” cho "+student.name+" · "+student.room+" · STT "+student.num+"?"))saveHistory({event:sourceEvent.id});
+};
+function saveHistory(body){
+  const v=rosterVersion,id=student.id;
+  roster.inert=true;
+  rosterTask(async()=>{
+    await json("/api/violation",{student:id,...body});
+    if(v!==rosterVersion||!roster.open)return;
+    if(body.event){sourceEvent=null;$("linkHint").textContent="Đã gắn sự kiện vào hồ sơ."}
+    await showProfile(id);
+  }).finally(()=>roster.inert=false);
+}
+
+const roleTitles={admin:"Admin chính",manager:"Admin trường",teacher:"Giáo viên",parent:"Phụ huynh",guard:"Bảo vệ",guest:"Khách"};
+let current={role:"guest"}, dashboardData, sheetRows=[], targets=[], dashSeq=0;
+function canLog(){return isAdmin||current.role==="guard"}
+
+function roleUI(){
+  const local=current.role==="manager";
+  $("accountBadge").textContent=roleTitles[current.role]+(current.username?" · "+current.username:"")+(local?" · "+current.school+(isAdmin?"":" (chỉ xem)"):"");
+  $("ownerPortal").hidden=current.role!=="admin";
+  $("addSchool").hidden=current.role!=="admin";
+  $("studentForm").elements.school.readOnly=local;
+  $("eventSchool").readOnly=local;
+  if(local)$("unitSchool").disabled=true;
+  $("usersTab").hidden=current.role!=="admin";
+  $("seeAll").hidden=current.role!=="admin";
+  $("memberOpen").hidden=$("loginOpen").hidden=current.role!=="guest" || !chosenSchool();
+  $("logoutButton").hidden=current.role==="guest";
+  for(const id of ["trashTab","excelTab"])$(id).hidden=!isAdmin;
+  if(!canLog() && $("editDialog").open) $("editDialog").close();
+  if(!isAdmin && $("toolsDialog").open)$("toolsDialog").close();
+  $("mine").hidden=!["teacher","parent"].includes(current.role);
+  $("mine").textContent=current.role==="teacher"?"Lớp của tôi":"Con của tôi";
+
+}
+$("mine").onclick=()=>openRoster(null,true);
+
+function navigate(log){
+  $("directory").hidden=true;$("campus").hidden=false;
+  $("studentsOpen").classList.remove("active");
+  document.querySelector("main").hidden=!log;
+  $("dashboard").hidden=log;
+  $("overview").classList.toggle("active",!log);
+  $("logTab").classList.toggle("active",log);
+  if(log)refresh();else syncDashboard();
+  window.scrollTo(0,0);
+}
+$("overview").onclick=()=>location.hash="tong-quan";
+$("logTab").onclick=()=>location.hash="nhat-ky";
+let firstSelection=true;
+function schoolChoices(){
+  const q=searchKey($("campusQuery").value.trim());
+  const box=$("campusChoices");box.replaceChildren();
+  for(const n of (dashboardData?.schools||[]).filter(n=>n&&searchKey(n).includes(q))){
+    const b=action(n,"secondary",()=>selectCampus(n));
+    line(b,"span","→");box.append(b);
+  }
+  if(!box.childElementCount)box.textContent=q?"Không tìm thấy trường phù hợp.":"Chưa có trường. Admin chính có thể thêm trường tại cổng quản trị.";
+}
+function selectCampus(name){
+  $("bySchool").value=name?"s:"+name:"";
+  const link=new URL(location.href);
+  if(name)link.searchParams.set("school",name);else link.searchParams.delete("school");
+  history.replaceState(null,"",link);
+  $("chooser").close();
+  $("bySchool").onchange();
+}
+function syncPrivilege(){
+  const previous=isAdmin;
+  isAdmin=current.role==="admin" || (current.role==="manager" && chosenSchool()===current.school);
+  if(!isAdmin)adminView=false;
+  else if(!previous)adminView=true;
+  if(previous!==isAdmin){
+    if($("toolsDialog").open)$("toolsDialog").close();
+    records=[];signature="";$("events").replaceChildren();
+    if($("editDialog").open)$("editDialog").close();
+    if($("imageDialog").open)$("imageDialog").close();
+  }
+  updateAdminUI();
+}
+$("campusQuery").oninput=schoolChoices;
+$("seeAll").onclick=()=>selectCampus("");
+$("chooser").oncancel=e=>e.preventDefault();
+
+function chosenSchool(){
+  const v=$("bySchool").value;
+  return !v?null:v==="unknown"?"":v.slice(2);
+}
+function schoolQuery(){return chosenSchool()===null?"":"&school="+encodeURIComponent(chosenSchool())}
+let feedLimit=5;
+function drawDashboard(){
+  if(!dashboardData)return;
+  const selected=chosenSchool();
+  const match=r=>selected===null||r.school===selected;
+  const groups=dashboardData.groups.filter(match);
+  $("scope").textContent=selected===null?"Tất cả trường":selected||"Chưa phân trường";
+  $("violTitle").textContent="Vi phạm · "+$("scope").textContent;
+  const box=$("schoolFeed");
+  box.textContent=groups.length?"":"Chưa có vi phạm trong khoảng đã chọn.";
+  for(const item of groups.slice(0,feedLimit)){
+    const row=line(box,"article","");row.className="row spread";
+    const desc=line(row,"div","");
+    line(desc,"strong",item.kind);
+    line(desc,"div",[item.school||"Chưa phân trường",item.room,item.event?"Sự kiện #"+item.event:"Ghi nhận thủ công"].filter(Boolean).join(" · ")).className="muted";
+    line(row,"span",displayTime(item.time)).className="muted";
+  }
+  $("showMore").hidden=groups.length<=feedLimit;
+}
+async function syncDashboard(){
+  const seq=++dashSeq;
+  $("dashNotice").textContent="Đang tải…";
+  try{
+    const result=await json("/api/dashboard?days="+$("period").value);
+    if(seq!==dashSeq)return;
+    dashboardData=result;
+    const last=$("bySchool").value;
+    const names=result.schools.filter(Boolean);
+    $("bySchool").replaceChildren(new Option("Tất cả trường",""),...names.map(n=>new Option(n,"s:"+n)),new Option("Chưa phân trường","unknown"));
+    if([...$("bySchool").options].some(o=>o.value===last))$("bySchool").value=last;
+    if(firstSelection){
+      firstSelection=false;
+      const requested=new URLSearchParams(location.search).get("school");
+      if(requested&&names.includes(requested))selectCampus(requested);
+      else {
+        schoolChoices();
+        if(!$("chooser").open)$("chooser").showModal();
+      }
+    }else if($("chooser").open)schoolChoices();
+    $("eventSchoolNames").replaceChildren(...names.map(n=>new Option(n,n)));
+    feedLimit=5;
+    $("dashNotice").textContent=[result.start,result.end].map(d=>d.split("-").reverse().join("/")).join(" – ")+" · Giờ Việt Nam";
+    drawDashboard();
+  }catch(e){$("dashNotice").textContent=e.message;$("campusChoices").textContent=e.message}
+}
+$("period").onchange=$("syncDash").onclick=syncDashboard;
+$("openJournal").onclick=()=>{ $("day").value="";$("search").value="";$("statusFilter").value="";location.hash="nhat-ky" };
+$("showMore").onclick=()=>{feedLimit+=20;drawDashboard()};
+$("bySchool").onchange=()=>{
+  feedLimit=5;$("search").value="";$("statusFilter").value="";
+  syncPrivilege();
+  filterDirectory(chosenSchool()||"");
+  if(!$("directory").hidden){
+    catalog=[];pupils=[];drawDirectory();reloadDirectory();
+  }
+  drawDashboard();refresh();
+};
+for(const id of ["roster"])$(id).addEventListener("close",()=>{syncDashboard()});
+async function task(fn){
+  if(!isAdmin)return;
+  $("toolNotice").textContent="";
+  try{await fn()}catch(e){$("toolNotice").textContent=e.message}
+}
+function toolsPage(key){
+  if(!isAdmin || (key==="users" && current.role!=="admin"))return;
+  for(const k of ["excel","trash","users"])$(k+"Box").hidden=k!==key;
+  $("toolsTitle").textContent=$(key+"Tab").textContent;
+  $("toolNotice").textContent="";
+  $("toolsDialog").showModal();
+  if(key==="trash")task(loadTrash);
+  if(key==="users")task(async()=>{await syncDashboard();targets=await json("/api/students");selectTargets();await listUsers()});
+}
+for(const k of ["excel","trash","users"])$(k+"Tab").onclick=()=>toolsPage(k);
+$("closeTools").onclick=()=>$("toolsDialog").close();
+$("toolsDialog").onclose=()=>{
+  if(!$("directory").hidden)reloadDirectory();
+  sheetRows=[];targets=[];$("sheet").value="";$("doImport").disabled=true;
+  for(const k of ["issued","accounts","target","sample","recycle","toolNotice"])$(k).replaceChildren();
+  syncDashboard();
+};
+async function loadTrash(){
+  const data=await json("/api/trash");
+  const box=$("recycle");box.textContent=data.length?"":"Thùng rác trống.";
+  for(const s of data){
+    const card=line(box,"article","");
+    line(card,"strong",s.code+" · "+s.name);
+    line(card,"p",s.school+" · "+s.room+" · "+(s.cohort?s.cohort+" · ":"")+displayTime(s.deleted.replace(" ","T")+"Z"));
+    const row=line(card,"div","");row.className="row";
+    const num=line(row,"input","");num.type="number";num.min=1;num.max=999;num.value=s.num;num.setAttribute("aria-label","Số thứ tự khôi phục");
+    row.append(action("Khôi phục","",()=>task(async()=>{
+      await json("/api/restore",{id:s.id,num:num.value});await loadTrash();
+      $("toolNotice").textContent="Đã khôi phục "+s.name+" và lịch sử vi phạm.";
+    })));
+  }
+}
+function selectTargets(){
+  const role=$("newRole").value;
+  $("target").name=role==="manager"?"school":"target";
+  if(role==="manager"){
+    $("targetLabel").hidden=$("target").disabled=false;
+    $("target").replaceChildren(new Option("Chọn trường quản lý",""),...(dashboardData?.schools||[]).filter(Boolean).map(n=>new Option(n,n)));
+    return;
+  }
+  $("targetLabel").hidden=$("target").disabled=false;
+  const opts=new Map();
+  for(const s of targets){
+    const name=s.school+" · "+s.room+(role==="parent"?" · "+s.code+" · "+s.name:"");
+    opts.set(role==="guard"?s.school:name,s.id);
+  }
+  $("target").replaceChildren(new Option("Chọn lớp hoặc học sinh",""),...Array.from(opts,([name,id])=>new Option(name,id)));
+}
+$("newRole").onchange=selectTargets;
+async function listUsers(){
+  const rows=await json("/api/accounts");
+  $("accounts").replaceChildren();
+  line($("accounts"),"p","admin · Quản trị hệ thống");
+  for(const u of rows){
+    const row=line($("accounts"),"article","");row.className="row spread";
+    line(row,"span",[u.username,roleTitles[u.role],u.school,u.room,u.child&&u.childCode].filter(Boolean).join(" · "));
+    row.append(action("Thu hồi","danger",()=>task(async()=>{
+      if(!confirm("Thu hồi tài khoản "+u.username+" và các phiên đăng nhập?"))return;
+      await json("/api/accounts",{revoke:u.id});$("issued").textContent="";await listUsers();
+    })));
+  }
+}
+$("makeUser").onsubmit=e=>{
+  e.preventDefault();
+  const body=Object.fromEntries(new FormData(e.currentTarget));
+  task(async()=>{
+    const result=await json("/api/accounts",body);
+    if(!isAdmin||!$("toolsDialog").open)return;
+    $("issued").textContent="Mật khẩu của "+body.username+" chỉ hiện lần này. Hãy lưu lại và gửi riêng cho người dùng. "+result.password;
+    await listUsers();
+  });
+};
+$("sheet").onchange=()=>task(async()=>{
+  $("doImport").disabled=true;$("sample").replaceChildren();
+  const file=$("sheet").files[0];if(!file)return;
+  if(file.size>2000000||!file.name.toLowerCase().endsWith(".xlsx"))throw Error("Chọn tệp .xlsx tối đa 2 MB.");
+  const [head,...rows]=await readXlsxFile(file);
+  if(file!==$("sheet").files[0])return;
+  if(head?.join("|")!=="Trường|Lớp|STT|Họ và tên|Giáo viên chủ nhiệm|Điện thoại|Email")throw Error("Tiêu đề khác mẫu. Hãy tải tệp mẫu và giữ nguyên dòng đầu.");
+  if(!rows.length||rows.length>300)throw Error("Cần từ 1 đến 300 dòng.");
+  sheetRows=rows;line($("sample"),"strong",rows.length+" học sinh · Xem trước tối đa 5 dòng");
+  for(const row of rows.slice(0,5))line($("sample"),"p",row.slice(0,4).join(" · "));
+  $("doImport").disabled=false;
+});
+$("doImport").onclick=()=>task(async()=>{
+  $("doImport").disabled=true;
+  try{
+    const result=await json("/api/import",{rows:sheetRows});
+    $("toolNotice").textContent="Đã thêm "+result.added+" học sinh. Bỏ qua "+(sheetRows.length-result.added)+" dòng trùng.";
+    $("sheet").value="";$("sample").replaceChildren();sheetRows=[];
+  }catch(e){$("doImport").disabled=false;throw e}
+});
+async function avatarData(file){
+  if(!file?.size)return $("removeAvatar").checked?null:student?.avatar||null;
+  if(file.size>5000000||!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Chọn ảnh JPG, PNG hoặc WebP tối đa 5 MB.");
+  const img=await createImageBitmap(file);
+  const size=Math.min(img.width,img.height);
+  const canvas=document.createElement("canvas");canvas.width=canvas.height=240;
+  canvas.getContext("2d").drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,240,240);
+  img.close();return canvas.toDataURL("image/jpeg",.78).split(",")[1];
+}
+
+let catalog=[],pupils=[],dirPageSize=50,dirRequest=0,unitMode="";
+const viSort=new Intl.Collator("vi",{numeric:true,sensitivity:"base"});
+const dirSchool=$("findSchool"),dirClass=$("findClass"),dirStudent=$("findStudent");
+function allSchools(){
+  return [...new Set(catalog.map(c=>c.school))].sort(viSort.compare);
+}
+function roomsFor(name){
+  return [...new Set(catalog.filter(c=>!name||c.school===name).map(c=>c.room).filter(Boolean))].sort(viSort.compare);
+}
+function fillNames(id,names){
+  $(id).replaceChildren(...names.map(n=>new Option(n,n)));
+}
+async function reloadDirectory(message=""){
+  const id=++dirRequest;
+  $("dirNotice").textContent="Đang tải danh sách…";
+  try{
+    const [units,rows]=await Promise.all([json("/api/directory"),json("/api/students")]);
+    if(id!==dirRequest)return;
+    const activeSchool=chosenSchool();
+    catalog=activeSchool?units.filter(u=>u.school===activeSchool):units;
+    pupils=activeSchool?rows.filter(r=>r.school===activeSchool):rows;
+    if(activeSchool)dirSchool.value=activeSchool;
+    dirSchool.readOnly=Boolean(activeSchool);
+    const names=allSchools();
+    fillNames("dirNames",names);
+    $("addClass").disabled=!names.length;
+    $("addPupil").disabled=!catalog.some(c=>c.room);
+    $("dirNotice").textContent=message || (isAdmin&&!catalog.some(c=>c.room)?"Tạo trường và lớp trước khi thêm học sinh.":"");
+    drawDirectory();
+  }catch(e){if(id===dirRequest)$("dirNotice").textContent=e.message}
+}
+let openedClass=null;
+function filterDirectory(name="",group="",query=""){
+  if(!group)openedClass=null;
+  dirSchool.value=chosenSchool()||name;dirClass.value=group;dirStudent.value=query;
+  dirPageSize=50;
+  drawDirectory();
+}
+let archiveTarget=null;
+function selectedClass(){
+  const school=dirSchool.value.trim(),room=dirClass.value.trim();
+  if(!isAdmin || !openedClass || !school || !room || dirStudent.value.trim())return null;
+  const ids=pupils.filter(s=>s.school===school && s.room===room).map(s=>s.id);
+  return ids.length ? {school,room,ids} : null;
+}
+function updateArchiveButton(){
+  const target=selectedClass();
+  $("archiveBar").hidden=!target;
+  $("archiveLabel").textContent=target ? target.school+" · "+target.room+" · "+target.ids.length+" học sinh" : "";
+}
+$("moveClass").onclick=()=>startClass(true);
+$("archiveClass").onclick=()=>startClass(false);
+function startClass(move){
+  archiveTarget=selectedClass();
+  if(!archiveTarget)return;
+  const {school,room,ids}=archiveTarget;
+  $("archiveTarget").textContent=school+" · Lớp "+room;
+  archiveTarget.move=move;
+  const today=new Date();
+  $("schoolYear").value=today.getFullYear()-(today.getMonth()<7?1:0)+(move?1:0);
+  $("moveFields").hidden=!move;
+  $("toRoom").value=$("newTeacher").value="";
+  $("archiveTitle").textContent=move?"Chuyển lớp cả danh sách":"Lưu trữ lớp cuối năm";
+  $("archiveCount").textContent=ids.length+" học sinh · "+(move?"Giữ số thứ tự. Nhập năm học mới.":"Hồ sơ chuyển vào Thùng rác và có thể khôi phục.");
+  $("archiveConfirm").textContent=move?"Chuyển lớp":"Lưu trữ";
+  $("archiveConfirm").className=move?"":"danger";
+  $("archiveError").textContent="";
+  $("archiveDialog").showModal();
+};
+$("archiveCancel").onclick=()=>$("archiveDialog").close();
+$("archiveDialog").oncancel=e=>{if($("archiveConfirm").disabled)e.preventDefault()};
+$("archiveConfirm").onclick=async()=>{
+  if(!isAdmin||!archiveTarget)return;
+  const target=archiveTarget;
+  $("archiveConfirm").disabled=$("archiveCancel").disabled=true;
+  try{
+    target.year=Number($("schoolYear").value);
+    target.to=$("toRoom").value.trim();target.teacher=$("newTeacher").value.trim();
+    if(target.move && (!target.to||target.to===target.room))throw Error("Nhập lớp mới khác lớp hiện tại.");
+    const result=await json(target.move?"/api/class/move":"/api/class/archive",target);
+    $("archiveDialog").close();
+    const removed=new Set(target.ids);
+    pupils=pupils.filter(s=>!removed.has(s.id));
+    drawDirectory();
+    if(target.move){dirClass.value=target.to;openedClass={school:target.school,room:target.to}}else filterDirectory(target.school);
+    await reloadDirectory(target.move?"Đã chuyển "+result.count+" học sinh sang "+target.to:"Đã chuyển "+result.count+" học sinh lớp "+target.room+" vào thùng rác.");
+    syncDashboard();
+  }catch(e){
+    $("archiveError").textContent=e.message;
+    if(isAdmin)await reloadDirectory();
+  }finally{
+    $("archiveConfirm").disabled=$("archiveCancel").disabled=false;
+  }
+};
+function drawDirectory(){
+  updateArchiveButton();
+  const name=dirSchool.value.trim(),group=dirClass.value.trim(),q=searchKey(dirStudent.value.trim());
+  const names=allSchools();
+  const matches=(s,key,all)=>all.includes(key)?s===key:searchKey(s).includes(searchKey(key));
+  const found=names.filter(n=>matches(n,name,names));
+  const active=found.length===1?found[0]:null;
+  $("addPupil").disabled=active?!roomsFor(active).length:!catalog.some(c=>c.room);
+  $("addPupil").title=$("addPupil").disabled?"Thêm lớp trước khi thêm học sinh":"";
+
+  const rooms=[...new Set(catalog.filter(c=>found.includes(c.school)&&c.room).map(c=>c.room))];
+  fillNames("dirRooms",rooms.sort(viSort.compare));
+  const rows=pupils.filter(s=>found.includes(s.school)&&matches(s.room,group,rooms)&&(!openedClass||(s.school===openedClass.school && s.room===openedClass.room))&&
+    (!q||searchKey(s.name).includes(q)||searchKey(s.code).includes(q)||(q.length<=3 && Number(q)===s.num)));
+  const key=(n,r)=>JSON.stringify([n,r]);
+  const count=new Map();
+  for(const s of rows){
+    const id=key(s.school,s.room);count.set(id,(count.get(id)||0)+1);
+  }
+  const tree=$("campusList");tree.replaceChildren();
+  for(const n of found){
+    const classes=roomsFor(n).filter(r=>matches(r,group,rooms)&&(!q||count.has(key(n,r))));
+    if(!classes.length&&(q||group))continue;
+    const unit=line(tree,"article","");
+    if(!chosenSchool())line(unit,"h3",n);
+    const wrap=line(unit,"div","");wrap.className="row";
+    if(!classes.length)line(wrap,"span","Chưa có lớp").className="muted";
+    for(const r of classes){
+      const number=count.get(key(n,r))||0;
+      const b=action("","classCard secondary",()=>{
+        openedClass={school:n,room:r};
+        filterDirectory(n,r,dirStudent.value);
+        $("directoryFilters").scrollIntoView({block:"start"});
+      });
+      line(b,"strong",r);
+      line(b,"span",number+(q?" kết quả":" học sinh"));
+      line(b,"b","→");
+      wrap.append(b);
+    }
+  }
+  if(!tree.childElementCount)tree.textContent="Không tìm thấy lớp phù hợp.";
+  $("navSchools").hidden=Boolean(openedClass);
+  $("dirList").hidden=!openedClass;
+  $("searchRoomLabel").hidden=Boolean(openedClass);
+  $("pupilRows").replaceChildren();
+  $("morePupils").hidden=true;
+  if(!openedClass)return;
+  const byName=$("sortPupil").value==="name";
+  rows.sort((a,b)=>viSort.compare(a.school,b.school)||viSort.compare(a.room,b.room)||
+    (byName?(viSort.compare(a.name.split(" ").at(-1),b.name.split(" ").at(-1))||viSort.compare(a.name,b.name)):0)||a.num-b.num);
+  $("dirTotal").textContent="Lớp "+openedClass.room+" · "+rows.length+" học sinh";
+  const list=$("pupilRows");list.replaceChildren();
+  if(!rows.length)line(list,"p",!q&&name&&group&&roomsFor(name).includes(group)?"Lớp này chưa có học sinh.":"Không tìm thấy học sinh phù hợp.").className="muted";
+  let previous;
+  for(const s of rows.slice(0,dirPageSize)){
+    const id=key(s.school,s.room);
+    if(previous!==id)line(list,"h3",s.school+" · "+s.room+" · "+count.get(id)+" học sinh");
+    previous=id;
+    const b=action("","pupil",()=>directoryProfile(s));
+    line(b,"small",String(s.num).padStart(2,"0"));
+    const parts=s.name.split(" ");
+    line(b,"b",((parts.length>1?parts[0][0]:"")+parts.at(-1)[0]).toUpperCase()).setAttribute("aria-hidden","true");
+    line(b,"strong",s.name);line(b,"small",s.code);line(b,"span","›");
+    list.append(b);
+  }
+  $("morePupils").hidden=rows.length<=dirPageSize;
+}
+$("morePupils").onclick=()=>{dirPageSize+=50;drawDirectory()};
+$("directoryFilters").onsubmit=e=>{e.preventDefault();drawDirectory();$(openedClass?"dirList":"navSchools").scrollIntoView()};
+dirStudent.oninput=dirClass.oninput=$("sortPupil").onchange=()=>{dirPageSize=50;drawDirectory()};
+$("clearDir").onclick=()=>openedClass?filterDirectory(openedClass.school,openedClass.room):filterDirectory();
+$("backClasses").onclick=()=>filterDirectory();
+function showDirectory(){
+  filterDirectory();
+  $("directory").hidden=false;$("campus").hidden=false;
+  document.querySelector("main").hidden=true;$("dashboard").hidden=true;
+  for(const id of ["overview","logTab","studentsOpen"])$(id).classList.toggle("active",id==="studentsOpen");
+  reloadDirectory();window.scrollTo(0,0);
+}
+function directoryProfile(s){
+  clearRoster();
+  roster.dataset.access=String(isAdmin);
+  $("linkHint").textContent="Danh bạ học sinh";
+  roster.showModal();
+  if(s){
+    panel("profile");
+    $("profile").hidden=true;
+    $("linkHint").textContent="Đang mở hồ sơ…";
+    rosterTask(async()=>{await showProfile(s.id);$("linkHint").textContent=""});
+  }else{
+    const names=allSchools().filter(n=>roomsFor(n).length);
+    const candidates=names.filter(n=>searchKey(n).includes(searchKey(dirSchool.value.trim())));
+    const n=names.includes(dirSchool.value)?dirSchool.value:candidates[0]||names[0];
+    if(!n){roster.close();return}
+    school.replaceChildren(new Option(n,n));
+    room=roomsFor(n).find(r=>searchKey(r)===searchKey(dirClass.value.trim()))||roomsFor(n)[0];
+    editPupil(null);
+  }
+}
+function openUnit(mode){
+  if(!isAdmin||(mode==="school"&&current.role!=="admin"))return;
+  unitMode=mode;
+  const isRoom=mode==="room";
+  $("unitForm").reset();$("unitError").textContent="";
+  $("unitTitle").textContent=isRoom?"Thêm lớp":"Thêm trường";
+  $("unitName").disabled=$("schoolLabel").hidden=isRoom;
+  $("unitSchool").disabled=$("unitRoom").disabled=$("classSchool").hidden=$("classLabel").hidden=!isRoom;
+  fillNames("unitSchool",current.role==="manager"?[current.school]:allSchools());
+  if(current.role==="manager")$("unitSchool").disabled=true;
+  const matching=allSchools().filter(n=>searchKey(n).includes(searchKey(dirSchool.value.trim())));
+  if(allSchools().includes(dirSchool.value))$("unitSchool").value=dirSchool.value;
+  else if(matching.length===1)$("unitSchool").value=matching[0];
+  $("unitDialog").showModal();
+  $(isRoom?"unitRoom":"unitName").focus();
+}
+$("addSchool").onclick=()=>openUnit("school");
+$("addClass").onclick=()=>openUnit("room");
+$("addPupil").onclick=()=>directoryProfile(null);
+$("unitCancel").onclick=()=>$("unitDialog").close();
+$("unitForm").onsubmit=async e=>{
+  e.preventDefault();if(!isAdmin)return;
+  $("unitSave").disabled=true;
+  try{
+    const result=await json("/api/directory",{type:unitMode,school:unitMode==="room"?$("unitSchool").value:$("unitName").value,room:$("unitRoom").value});
+    $("unitDialog").close();
+    if(unitMode==="school" && chosenSchool()){
+      $("bySchool").add(new Option(result.school,"s:"+result.school));
+      $("bySchool").value="s:"+result.school;
+    }
+    openedClass=null;filterDirectory(result.school,result.room);
+    await reloadDirectory("Đã thêm "+(result.room?"lớp "+result.room+" · ":"")+result.school+".");
+    syncDashboard();
+  }catch(e){$("unitError").textContent=e.message}
+  finally{$("unitSave").disabled=false}
+};
+function suggestRoom(){
+  const f=$("studentForm").elements;
+  fillNames("roomNames",roomsFor(f.school.value));
+}
+$("studentForm").elements.school.oninput=suggestRoom;
+function route(){
+  if(roster.open)roster.close();
+  if($("unitDialog").open)$("unitDialog").close();
+  if(location.hash==="#hoc-sinh")showDirectory();
+  else navigate(location.hash==="#nhat-ky");
+}
+window.addEventListener("hashchange",route);
+
+// ================= KHỞI ĐỘNG =================
+
+$("campusChoices").textContent="Đang tải danh sách trường…";
+$("chooser").showModal();
+updateAdminUI();
+route();
+checkSession();
+if($("dashboard").hidden)syncDashboard();
+
+
+
+setInterval(() => {
+  if (!document.hidden && current.role!=="guest") checkSession();
+}, 30000);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    refresh();
+    checkSession();
+  }
+});
+</script>
+</body>
+</html>
